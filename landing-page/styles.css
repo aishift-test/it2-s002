@@ -319,16 +319,16 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 10px); }
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px 18px;
+  gap: 6px 10px;
 }
 .logo-serif {
   font-family: var(--serif);
   font-weight: 600;
-  font-size: 16px;
+  font-size: 15px;
   color: #dfe3ea;
   letter-spacing: .2px;
 }
-.trust-reviews { font-size: 11.5px; color: #7f889c; }
+.trust-reviews { font-size: 10px; color: #7f889c; }
 .trust-line {
   margin: 8px 0 0;
   font-size: 11.5px;
@@ -628,27 +628,16 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 10px); }
   color: #cfd4dd;
 }
 
+.art-launch { position: relative; }
 .art-rocket {
-  position: relative;
-  width: 120px;
+  width: 96px;
   height: 96px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.art-rocket::before {
-  content: "";
-  width: 34px;
-  height: 62px;
-  border-radius: 50% 50% 42% 42%;
-  background: linear-gradient(140deg, var(--gold-light), var(--gold-deep));
-  transform: rotate(35deg) translate(-14px, 4px);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, .4);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .45));
 }
 .art-number {
   position: absolute;
-  right: 12px;
-  bottom: 6px;
+  right: calc(50% - 62px);
+  bottom: 22px;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -660,7 +649,7 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 10px); }
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, .4);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .45);
 }
 
 /* ---------------- bonuses ---------------- */
