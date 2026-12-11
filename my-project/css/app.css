@@ -187,8 +187,6 @@ a  { color: var(--primary); }
 .form-field .hint { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
 
 .form-alert {
-  display: flex;
-  gap: 10px;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
   font-size: 14px;
@@ -1110,7 +1108,7 @@ a  { color: var(--primary); }
    Stage 4 — lead generation posts and their pictures
    ============================================================ */
 
-.post-list { display: grid; gap: 14px; max-width: 880px; }
+.post-list { display: grid; gap: 14px; }
 .post-card { padding: 18px; margin-bottom: 0; }
 
 .post-head {
