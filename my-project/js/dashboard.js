@@ -286,6 +286,43 @@ document.addEventListener('DOMContentLoaded', function () {
 
   paintCalendarCard();
 
+  /* ---------- the connected accounts card (Stage 6) ---------- */
+
+  function paintConnectCard() {
+    var workspace = Auth.currentWorkspace();
+    if (!workspace) { return; }
+
+    var status = $('connectStatus');
+    var line = $('connectLine');
+    var text = $('connectText');
+    var action = $('connectAction');
+
+    var record = Store.connectionOfWorkspace(workspace.id);
+    var info = Connections.summary(record);
+
+    if (!info.connected) {
+      status.textContent = 'Nothing connected';
+      status.className = 'badge';
+      line.textContent = 'Connect the platforms you post on. This is a demo — nothing is really linked.';
+      text.textContent = 'No accounts connected yet.';
+      action.textContent = 'Connect my accounts';
+      action.href = 'connections.html';
+      return;
+    }
+
+    status.textContent = info.connected + ' of ' + info.total;
+    status.className = 'badge ' + (info.full ? 'is-live' : 'is-warn');
+    line.textContent = info.full
+      ? 'All six platforms are connected. This is a demo, so none of them are real.'
+      : 'Connect the rest whenever you like — ' + info.missingNames.length + ' left to try.';
+    text.textContent = info.names.join(' · ') + ' · ' +
+      info.followersLabel + ' followers in total (made up)';
+    action.textContent = 'Open connected accounts';
+    action.href = 'connections.html';
+  }
+
+  paintConnectCard();
+
   /* A short hello when somebody chose "save and finish later". */
   if (window.localStorage.getItem('reachpilot.savedDraft')) {
     window.localStorage.removeItem('reachpilot.savedDraft');

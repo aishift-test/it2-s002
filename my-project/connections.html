@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="protected">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected accounts · ReachPilot AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/business.js"></script>
+<script src="js/connections.js"></script>
+<script src="js/guard.js"></script>
+</head>
+<body>
+
+<div class="app">
+  <div class="main">
+
+    <header class="topbar">
+      <div class="topbar-text">
+        <h1>Connected accounts</h1>
+        <p class="topbar-sub" id="pageSub">Loading…</p>
+      </div>
+      <a class="btn btn-quiet btn-sm" href="dashboard.html">Back to dashboard</a>
+    </header>
+
+    <main class="content">
+
+      <!-- ---------- the top of the page ---------- -->
+      <div class="card strategy-hero">
+        <span class="hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9.5 14.5 6 18a3.5 3.5 0 0 1-5-5l3.5-3.5"/><path d="M14.5 9.5 18 6a3.5 3.5 0 0 1 5 5l-3.5 3.5"/><path d="M8.5 15.5 15.5 8.5"/></svg>
+        </span>
+        <h2>Connect your social accounts</h2>
+        <p class="muted">
+          Keep your accounts, your posts and your calendar in one place. Connect the
+          platforms you really use, and ReachPilot shows you what is waiting to go out
+          on each one.
+        </p>
+
+        <div class="form-alert is-info" id="profileNote" hidden>
+          Your demo accounts use the business name from Stage 2.
+          <a href="onboarding.html">Fill in your business profile</a> so they carry your real name.
+        </div>
+
+        <div class="conn-summary" id="connSummary"></div>
+
+        <div class="strategy-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="connectNextButton">Connect an account</button>
+          <button type="button" class="btn btn-quiet btn-sm" id="copyAccountsButton">Copy my accounts</button>
+          <button type="button" class="btn btn-quiet btn-sm" id="resetButton" hidden>Start over</button>
+        </div>
+
+        <div class="form-alert is-info" id="demoNote">
+          <strong>Demo only.</strong> This page pretends to connect. There is no sign-in,
+          no password and no real link to Facebook or any other platform. Every account
+          here is made up by this browser, and it stays in this browser.
+        </div>
+      </div>
+
+      <!-- ---------- the platforms ---------- -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Your platforms</h2>
+            <p id="platSub">—</p>
+          </div>
+          <span class="badge" id="platBadge">—</span>
+        </div>
+
+        <div class="plat-grid" id="platGrid"></div>
+      </div>
+
+      <!-- ---------- what happens after connecting ---------- -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>What happens after you connect</h2>
+            <p>The four steps, from your account to a post that is really published.</p>
+          </div>
+        </div>
+
+        <ul class="steps">
+          <li>
+            <span>1</span>
+            <div>Your account shows up on this page, with a made up name and follower count.</div>
+          </li>
+          <li>
+            <span>2</span>
+            <div>Your posts from <a href="content.html">Lead generation</a> know which platform they are for.</div>
+          </li>
+          <li>
+            <span>3</span>
+            <div>Your <a href="calendar.html">content calendar</a> plans those posts onto your posting days.</div>
+          </li>
+          <li>
+            <span>4</span>
+            <div>You copy the post, publish it yourself, then tick it off. Nothing is ever posted for you.</div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- ---------- what happened here ---------- -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Recent demo activity</h2>
+            <p>Everything that happened on this page, newest first.</p>
+          </div>
+          <button type="button" class="btn btn-quiet btn-sm" id="clearLogButton">Clear</button>
+        </div>
+
+        <ul class="conn-log" id="connLog"></ul>
+      </div>
+
+      <p class="auth-note">
+        <strong>This is a demo.</strong> The platform list and the pretend accounts come from
+        <span class="mono">js/connections.js</span>. Nothing is sent anywhere, no password is
+        ever asked for, and no account is really connected. In a real product this is the page
+        where the platform would sign you in properly — here it is only a picture of that.
+      </p>
+
+    </main>
+  </div>
+</div>
+
+<!-- ---------- the pretend sign-in window ---------- -->
+<div class="conn-pop" id="connectPop" hidden>
+  <div class="conn-scrim" data-conn="close"></div>
+
+  <div class="conn-card" role="dialog" aria-modal="true" aria-labelledby="connTitle">
+    <div class="conn-window">
+      <span class="conn-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="conn-url mono" id="connUrl">demo-connect.reachpilot.app</span>
+      <span class="conn-demo">DEMO</span>
+    </div>
+
+    <div class="conn-body">
+
+      <!-- step 1: asking -->
+      <div class="conn-step" id="connAsk">
+        <span class="plat-mark" id="connMark" aria-hidden="true"></span>
+        <h2 id="connTitle">Connect an account</h2>
+        <p class="muted" id="connIntro">—</p>
+
+        <p class="conn-asks-label">This demo would ask for</p>
+        <ul class="conn-scopes" id="connScopes"></ul>
+
+        <p class="conn-account" id="connAccount">—</p>
+
+        <div class="form-alert is-info">
+          No password is asked for. This window is a picture of a real sign-in,
+          made by this page. Nothing is sent anywhere.
+        </div>
+
+        <div class="conn-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="connGo">Continue</button>
+          <button type="button" class="btn btn-quiet btn-sm" data-conn="close">Cancel</button>
+        </div>
+      </div>
+
+      <!-- step 2: working -->
+      <div class="conn-step" id="connWork" hidden>
+        <span class="conn-spinner" aria-hidden="true"></span>
+        <h2 id="connWorkTitle">Connecting…</h2>
+        <ul class="conn-steps" id="connSteps"></ul>
+      </div>
+
+      <!-- step 3: done -->
+      <div class="conn-step" id="connDone" hidden>
+        <span class="conn-ring" id="connRing" aria-hidden="true">
+          <svg viewBox="0 0 56 56">
+            <circle class="conn-circle" cx="28" cy="28" r="25"/>
+            <path class="conn-tick" d="M17 28.6 24.6 36 39.5 21"/>
+          </svg>
+        </span>
+        <h2 id="connDoneTitle">Connected!</h2>
+        <p id="connDoneText">—</p>
+        <p class="conn-fine">Nothing was sent anywhere. This account lives in this browser only.</p>
+        <div class="conn-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-conn="close">Done</button>
+          <button type="button" class="btn btn-quiet btn-sm" id="connUndo">Disconnect again</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/connections-page.js"></script>
+</body>
+</html>

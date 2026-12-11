@@ -14,6 +14,7 @@
 <script src="js/strategy.js"></script>
 <script src="js/content.js"></script>
 <script src="js/calendar.js"></script>
+<script src="js/connections.js"></script>
 <script src="js/guard.js"></script>
 </head>
 <body>
@@ -60,6 +61,11 @@
     <a class="side-link" href="calendar.html">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m8.5 15 2.2 2.2 4.8-4.8"/></svg>
       Content calendar
+    </a>
+
+    <a class="side-link" href="connections.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5 6 18a3.5 3.5 0 0 1-5-5l3.5-3.5"/><path d="M14.5 9.5 18 6a3.5 3.5 0 0 1 5 5l-3.5 3.5"/><path d="M8.5 15.5 15.5 8.5"/></svg>
+      Connected accounts
     </a>
 
     <button type="button" class="side-link" data-panel="account">
@@ -191,6 +197,21 @@
 
           <a class="btn btn-primary btn-sm" id="calendarAction" href="calendar.html"
              style="margin-top:16px">Set up my calendar</a>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Connected accounts</h2>
+              <p id="connectLine">Your social platforms, in one place.</p>
+            </div>
+            <span class="badge" id="connectStatus">Nothing connected</span>
+          </div>
+
+          <p class="progress-text"><span id="connectText">No accounts connected yet.</span></p>
+
+          <a class="btn btn-primary btn-sm" id="connectAction" href="connections.html"
+             style="margin-top:16px">Connect my accounts</a>
         </div>
 
       </section>

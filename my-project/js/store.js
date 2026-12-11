@@ -20,6 +20,7 @@ var Store = (function () {
     strategies: 'reachpilot.strategies',
     contents:   'reachpilot.leadContent',
     calendars:  'reachpilot.calendars',
+    connections:'reachpilot.connections',
     session:    'reachpilot.session'
   };
 
@@ -238,6 +239,38 @@ var Store = (function () {
     saveCalendars(allCalendars().filter(function (c) { return c.id !== id; }));
   }
 
+  /* ---------- the connected social accounts (Stage 6) ----------
+     One record for each workspace. It holds a list of demo
+     accounts: which platform, the page name, and when it was
+     "connected". Nothing here is a real connection. It is a demo,
+     so it only lives in this browser, like everything else. */
+
+  function allConnections() { return read(KEYS.connections, []); }
+
+  function saveConnections(list) { write(KEYS.connections, list); }
+
+  function connectionOfWorkspace(workspaceId) {
+    var found = allConnections().filter(function (c) { return c.workspaceId === workspaceId; });
+    return found.length ? found[0] : null;
+  }
+
+  function addConnection(record) {
+    var list = allConnections();
+    list.push(record);
+    saveConnections(list);
+    return record;
+  }
+
+  function updateConnection(record) {
+    var list = allConnections().map(function (c) { return c.id === record.id ? record : c; });
+    saveConnections(list);
+    return record;
+  }
+
+  function removeConnection(id) {
+    saveConnections(allConnections().filter(function (c) { return c.id !== id; }));
+  }
+
   /* ---------- the signed-in session ---------- */
 
   function getSession() { return read(KEYS.session, null); }
@@ -279,6 +312,11 @@ var Store = (function () {
     addCalendar: addCalendar,
     updateCalendar: updateCalendar,
     removeCalendar: removeCalendar,
+    allConnections: allConnections,
+    connectionOfWorkspace: connectionOfWorkspace,
+    addConnection: addConnection,
+    updateConnection: updateConnection,
+    removeConnection: removeConnection,
     getSession: getSession,
     setSession: setSession,
     clearSession: clearSession

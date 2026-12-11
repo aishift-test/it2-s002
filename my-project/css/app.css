@@ -1510,3 +1510,308 @@ body.is-locked { overflow: hidden; }
 
 /* the sticky header should never cover a card we scroll to */
 #dayCard, #settingsCard { scroll-margin-top: 86px; }
+
+/* ============================================================
+   Stage 6 — the connected accounts (a demo, nothing is real)
+   ============================================================ */
+
+/* ---------------- the summary at the top ---------------- */
+
+.conn-summary { margin: 2px 0 4px; }
+
+.conn-count { display: flex; align-items: baseline; gap: 8px; }
+.conn-count strong { font-size: 30px; font-weight: 700; letter-spacing: -.03em; }
+.conn-count span { font-size: 14px; color: var(--muted); }
+
+.conn-summary-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.conn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.conn-chip .dot { background: #c8cadd; }
+.conn-chip.is-on { color: var(--text); background: #fafaff; border-color: #dfe1f6; }
+
+.conn-fine { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
+
+/* the demo warning under the buttons */
+#demoNote { margin: 18px 0 0; }
+#demoNote strong { color: #2c2f7a; }
+
+/* ---------------- the platform cards ---------------- */
+
+.plat-grid { display: grid; gap: 14px; }
+
+.plat-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  overflow: hidden;
+  transition: border-color .15s, box-shadow .18s;
+}
+.plat-card:hover { box-shadow: var(--shadow-sm); }
+.plat-card.is-connected { border-color: #d7e9e1; }
+
+.plat-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 16px 14px;
+}
+.plat-card-text { flex: 1; min-width: 0; }
+.plat-card-text h3 { margin: 0; font-size: 16px; letter-spacing: -.01em; }
+.plat-blurb { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+.plat-mark {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  background: var(--plat, var(--primary));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(20, 22, 45, .18);
+}
+.plat-mark svg { width: 22px; height: 22px; }
+
+.plat-body {
+  padding: 14px 16px 16px;
+  border-top: 1px dashed var(--line);
+}
+
+.conn-asks-label {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.conn-scopes { margin: 0 0 14px; padding: 0; list-style: none; display: grid; gap: 6px; }
+.conn-scopes li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 13.5px;
+  color: #4b5070;
+}
+.conn-scopes li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--plat, var(--primary));
+  opacity: .75;
+}
+
+.plat-posts { margin: 0 0 14px; font-size: 13.5px; color: var(--text); }
+.plat-posts.is-quiet { color: var(--muted); font-size: 13px; }
+.plat-posts a { font-weight: 600; }
+
+.plat-account { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.plat-avatar { width: 42px; height: 42px; border-radius: 13px; font-size: 14px; }
+.plat-who { min-width: 0; }
+.plat-name { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em; word-break: break-word; }
+.plat-handle { margin: 2px 0 0; color: var(--muted); }
+
+.plat-rows { margin-bottom: 14px; }
+.plat-rows .row { padding: 9px 0; }
+
+.plat-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.plat-tools .btn { flex: 0 0 auto; }
+
+/* ---------------- the demo activity list ---------------- */
+
+.conn-log { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.conn-log-item { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.conn-log-item:last-child { border-bottom: 0; }
+.conn-log-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: .5;
+  flex: 0 0 auto;
+}
+.conn-log-text { min-width: 0; }
+.conn-log-text p { margin: 0; font-size: 13.5px; }
+.conn-log-time { margin-top: 2px !important; font-size: 12px !important; color: var(--muted); }
+.conn-log-empty { padding: 8px 0; font-size: 13.5px; color: var(--muted); }
+
+/* the four steps card */
+.steps li > div { flex: 1; min-width: 0; }
+.steps li a { font-weight: 600; }
+
+/* ---------------- the pretend sign-in window ---------------- */
+
+.conn-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 72;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.conn-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 20, 44, .52);
+  backdrop-filter: blur(2px);
+}
+
+.conn-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: 92vh;
+  overflow: auto;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(18, 20, 44, .3);
+  animation: done-in .26s cubic-bezier(.2, .9, .3, 1.25) both;
+}
+
+.conn-window {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #f7f7fc;
+  border-radius: 18px 18px 0 0;
+}
+.conn-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+.conn-dots i { width: 9px; height: 9px; border-radius: 50%; background: #d8d9e6; display: block; }
+.conn-dots i:first-child { background: #f0b0b0; }
+.conn-dots i:nth-child(2) { background: #f2d9a8; }
+.conn-dots i:last-child { background: #b6e0c9; }
+.conn-url {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.conn-demo {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fdf3e2;
+  color: #9a6412;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.conn-body { padding: 20px; }
+.conn-step h2 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.015em; }
+.conn-step > .muted { margin: 0 0 16px; font-size: 13.5px; }
+.conn-step .plat-mark { margin-bottom: 14px; }
+
+.conn-account {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #fafaff;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: #4b5070;
+}
+.conn-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.conn-spinner {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  border: 3px solid #e6e7f0;
+  border-top-color: var(--primary);
+  animation: busy-spin .8s linear infinite;
+}
+
+.conn-steps { margin: 14px 0 4px; padding: 0; list-style: none; display: grid; gap: 8px; }
+.conn-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .3s ease, transform .3s ease;
+}
+.conn-steps li.is-on { opacity: 1; transform: none; }
+.conn-step-tick {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--success-bg);
+  color: var(--success);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.conn-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--success-bg);
+}
+.conn-ring svg { width: 56px; height: 56px; }
+.conn-circle {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 2.5;
+  opacity: .3;
+  stroke-dasharray: 158;
+  stroke-dashoffset: 158;
+}
+.conn-tick {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+}
+.conn-ring.is-on .conn-circle { animation: draw-ring .5s ease-out forwards; }
+.conn-ring.is-on .conn-tick { animation: draw-tick .4s .28s ease-out forwards; }
+
+@media (min-width: 760px) {
+  .plat-grid { grid-template-columns: 1fr 1fr; }
+  .conn-card { max-width: 460px; }
+  .conn-body { padding: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conn-card { animation: none; }
+  .conn-ring.is-on .conn-circle,
+  .conn-ring.is-on .conn-tick { animation: none; stroke-dashoffset: 0; }
+  .conn-steps li { opacity: 1; transform: none; }
+}
