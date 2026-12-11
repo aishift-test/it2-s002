@@ -521,9 +521,13 @@ a  { color: var(--primary); }
   font-weight: 700;
   letter-spacing: -.03em;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+.stat .value.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
   word-break: break-all;
 }
-.stat .value.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; }
 
 .rows { display: grid; gap: 0; margin: 0; }
 .row {
@@ -1170,6 +1174,10 @@ a  { color: var(--primary); }
 @media (max-width: 759px) {
   .strategy-card .card-head { flex-direction: column; }
   .card-tools { justify-content: flex-start; }
+  /* two tiles in a row, so a phone shows the numbers without a long scroll */
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat { padding: 15px 16px; }
+  .stat .value { font-size: 20px; }
 }
 
 /* ============================================================
