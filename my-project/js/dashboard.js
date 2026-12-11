@@ -73,6 +73,55 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  /* ---------- the business profile card (Stage 2) ---------- */
+
+  function paintBusinessCard() {
+    var profile = Business.current();
+    var answers = profile ? profile.answers : Business.emptyAnswers();
+    var steps = Business.stepCount();
+    var percent = Business.percent(answers);
+
+    $('businessFill').style.width = percent + '%';
+    $('businessBar').setAttribute('aria-valuenow', String(percent));
+    $('businessText').textContent = Business.countFilled(answers) + ' of ' +
+      Business.totalFields() + ' answers filled · ' +
+      Business.sectionsStarted(answers) + ' of ' + steps + ' steps started';
+
+    var status = $('businessStatus');
+    var line = $('businessLine');
+    var action = $('businessAction');
+
+    if (Business.isBlank(answers)) {
+      status.textContent = 'Not started';
+      status.className = 'badge';
+      line.textContent = 'Answer eight short steps about your business.';
+      action.textContent = 'Start onboarding';
+      action.href = 'onboarding.html';
+    } else if (profile.completed) {
+      status.textContent = 'Complete';
+      status.className = 'badge is-live';
+      line.textContent = 'Your business details are saved. Open them any time to edit.';
+      action.textContent = 'Open business profile';
+      action.href = 'business.html';
+    } else {
+      status.textContent = 'Draft';
+      status.className = 'badge';
+      line.textContent = 'You left off on step ' + (profile.currentStep + 1) + ' of ' + steps + '.';
+      action.textContent = 'Continue onboarding';
+      action.href = 'onboarding.html';
+    }
+  }
+
+  paintBusinessCard();
+
+  /* A short hello when somebody chose "save and finish later". */
+  if (window.localStorage.getItem('reachpilot.savedDraft')) {
+    window.localStorage.removeItem('reachpilot.savedDraft');
+    window.setTimeout(function () {
+      toast('Your answers are saved. Continue any time.');
+    }, 400);
+  }
+
   /* ---------- moving between the panels ---------- */
 
   var links = document.querySelectorAll('.side-link[data-panel]');

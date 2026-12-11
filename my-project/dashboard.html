@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/app.css">
 <script src="js/store.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/business.js"></script>
 <script src="js/guard.js"></script>
 </head>
 <body>
@@ -37,6 +38,11 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 7.5v9L12 21 3 16.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>
       Workspace
     </button>
+
+    <a class="side-link" href="business.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5V6.2a1.7 1.7 0 0 1 1.7-1.7h7.6A1.7 1.7 0 0 1 15 6.2v14.3"/><path d="M15 10h3.3a1.7 1.7 0 0 1 1.7 1.7v8.8"/><path d="M3 20.5h18"/><path d="M7 8.5h4M7 12h4M7 15.5h4"/></svg>
+      Business profile
+    </a>
 
     <button type="button" class="side-link" data-panel="account">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c0-3.6 3.1-6.2 7-6.2s7 2.6 7 6.2"/></svg>
@@ -108,13 +114,32 @@
         <div class="card">
           <div class="card-head">
             <div>
+              <h2>Your business profile</h2>
+              <p id="businessLine">Answer eight short steps about your business.</p>
+            </div>
+            <span class="badge" id="businessStatus">Not started</span>
+          </div>
+
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+               aria-valuenow="0" id="businessBar">
+            <div class="progress-fill" id="businessFill"></div>
+          </div>
+          <p class="progress-text"><span id="businessText">0 of 0 answers filled</span></p>
+
+          <a class="btn btn-primary btn-sm" id="businessAction" href="onboarding.html"
+             style="margin-top:16px">Start onboarding</a>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
               <h2>What happens next</h2>
-              <p>Stage 1 is finished. Stage 2 has not been started.</p>
+              <p>Stage 1 and Stage 2 are finished. Stage 3 has not been started.</p>
             </div>
           </div>
           <div class="placeholder">
             <p class="empty-title">Nothing to show yet</p>
-            <p style="margin:0">This dashboard holds your account and your workspace. The work of the next stage goes here.</p>
+            <p style="margin:0">The work of the next stage goes here.</p>
           </div>
         </div>
 

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="protected">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business onboarding · ReachPilot AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/business.js"></script>
+<script src="js/guard.js"></script>
+</head>
+<body>
+
+<main class="wizard">
+
+  <!-- ============ the top of the wizard ============ -->
+  <header class="wizard-head">
+    <a class="brand" href="dashboard.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/></svg>
+      </span>
+      <span class="brand-name">ReachPilot <span>AI</span></span>
+    </a>
+    <a class="btn btn-quiet btn-sm wizard-exit" href="dashboard.html" id="saveLaterButton">Save and finish later</a>
+  </header>
+
+  <div class="wizard-body" id="wizardBody">
+
+    <div class="progress-wrap">
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="progress-text">
+        <span id="progressText">Step 1 of 8</span>
+        <span class="save-state" id="saveState" aria-live="polite"></span>
+      </p>
+    </div>
+
+    <div class="form-alert is-info" id="resumeNote" role="status" hidden></div>
+
+    <!-- ============ the wizard card ============ -->
+    <div class="card wizard-card" id="wizardCard">
+
+      <p class="step-count" id="stepCount">Step 1 of 8</p>
+      <h1 id="stepTitle">Your business</h1>
+      <p class="step-blurb" id="stepBlurb">Start with the simple facts.</p>
+
+      <div class="form-alert" id="stepAlert" role="alert" hidden></div>
+
+      <form id="onboardingForm" novalidate>
+
+        <!-- ---------- 1. business ---------- -->
+        <section class="step" data-step="basics">
+          <div class="form-field">
+            <label for="business_name">What is your business called?</label>
+            <input id="business_name" name="business_name" type="text" maxlength="80" required>
+          </div>
+          <div class="form-field">
+            <label for="business_type">What kind of business is it?</label>
+            <input id="business_type" name="business_type" type="text" maxlength="80" placeholder="Online coaching">
+          </div>
+          <div class="form-field">
+            <label for="website">Website <span class="opt">optional</span></label>
+            <input id="website" name="website" type="text" maxlength="120" placeholder="yourname.com">
+          </div>
+          <div class="form-field">
+            <label for="description">In one or two sentences, what do you do?</label>
+            <textarea id="description" name="description" rows="4" maxlength="400" required></textarea>
+            <p class="hint">Write it the way you would say it out loud.</p>
+          </div>
+        </section>
+
+        <!-- ---------- 2. niche ---------- -->
+        <section class="step" data-step="niche" hidden>
+          <div class="form-field">
+            <label for="niche">Who do you help, exactly?</label>
+            <textarea id="niche" name="niche" rows="3" maxlength="300" required></textarea>
+            <p class="hint">Not "everyone". Try: "busy mums who want to cook faster".</p>
+          </div>
+          <div class="form-field">
+            <label for="specialism">What are you known for? <span class="opt">optional</span></label>
+            <input id="specialism" name="specialism" type="text" maxlength="120">
+          </div>
+        </section>
+
+        <!-- ---------- 3. services ---------- -->
+        <section class="step" data-step="services" hidden>
+          <div class="form-field">
+            <div class="field-head">
+              <label>What services do you offer?</label>
+              <span class="small muted" id="serviceCount">0 added</span>
+            </div>
+            <p class="hint">Add one row for each thing a client can buy. Up to 8 rows.</p>
+            <div class="list-rows" id="serviceRows"></div>
+            <button type="button" class="btn btn-quiet btn-sm" id="addServiceButton">Add a service</button>
+          </div>
+        </section>
+
+        <!-- ---------- 4. ideal customers ---------- -->
+        <section class="step" data-step="customers" hidden>
+          <div class="form-field">
+            <label for="ideal_customer">Describe your perfect client.</label>
+            <textarea id="ideal_customer" name="ideal_customer" rows="4" maxlength="400" required></textarea>
+            <p class="hint">Picture one real person you would love to work with.</p>
+          </div>
+          <div class="form-field">
+            <label for="customer_role">What is their job or role? <span class="opt">optional</span></label>
+            <input id="customer_role" name="customer_role" type="text" maxlength="120">
+          </div>
+          <div class="form-field">
+            <label for="customer_size">How big is their team? <span class="opt">optional</span></label>
+            <select id="customer_size" name="customer_size">
+              <option value="">Choose one…</option>
+              <option>Just one person</option>
+              <option>2 to 10 people</option>
+              <option>11 to 50 people</option>
+              <option>51 to 200 people</option>
+              <option>More than 200 people</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="where_they_are">Where do they spend time online? <span class="opt">optional</span></label>
+            <input id="where_they_are" name="where_they_are" type="text" maxlength="160" placeholder="LinkedIn, a Facebook group, email">
+          </div>
+        </section>
+
+        <!-- ---------- 5. problems ---------- -->
+        <section class="step" data-step="problems" hidden>
+          <div class="form-field">
+            <label for="main_problem">What is the biggest problem you solve?</label>
+            <textarea id="main_problem" name="main_problem" rows="3" maxlength="400" required></textarea>
+          </div>
+          <div class="form-field">
+            <label for="symptoms">How does that problem show up for them? <span class="opt">optional</span></label>
+            <textarea id="symptoms" name="symptoms" rows="3" maxlength="400"></textarea>
+            <p class="hint">The things they would say out loud when they are frustrated.</p>
+          </div>
+          <div class="form-field">
+            <label for="cost_of_problem">What does it cost them if nothing changes? <span class="opt">optional</span></label>
+            <textarea id="cost_of_problem" name="cost_of_problem" rows="3" maxlength="400"></textarea>
+          </div>
+        </section>
+
+        <!-- ---------- 6. offers ---------- -->
+        <section class="step" data-step="offers" hidden>
+          <div class="form-field">
+            <label for="main_offer">What is your main offer called?</label>
+            <input id="main_offer" name="main_offer" type="text" maxlength="120" required>
+            <p class="hint">For example: "The 6 Week Reset".</p>
+          </div>
+          <div class="form-field">
+            <label for="offer_includes">What is included? <span class="opt">optional</span></label>
+            <textarea id="offer_includes" name="offer_includes" rows="4" maxlength="600"></textarea>
+          </div>
+          <div class="form-field">
+            <label for="offer_price">Price <span class="opt">optional</span></label>
+            <input id="offer_price" name="offer_price" type="text" maxlength="60" placeholder="$497">
+          </div>
+          <div class="form-field">
+            <label for="guarantee">What do you promise? <span class="opt">optional</span></label>
+            <input id="guarantee" name="guarantee" type="text" maxlength="200">
+          </div>
+          <div class="form-field">
+            <label for="call_to_action">What should a customer do next? <span class="opt">optional</span></label>
+            <input id="call_to_action" name="call_to_action" type="text" maxlength="160" placeholder="Book a free 20 minute call">
+          </div>
+        </section>
+
+        <!-- ---------- 7. brand voice ---------- -->
+        <section class="step" data-step="voice" hidden>
+          <div class="form-field">
+            <label>How should your writing sound?</label>
+            <p class="hint">Pick as many as you like.</p>
+            <div class="chips" data-chips="voice_tone" role="group" aria-label="Tone of voice">
+              <button type="button" class="chip" data-value="Friendly">Friendly</button>
+              <button type="button" class="chip" data-value="Professional">Professional</button>
+              <button type="button" class="chip" data-value="Bold">Bold</button>
+              <button type="button" class="chip" data-value="Warm">Warm</button>
+              <button type="button" class="chip" data-value="Playful">Playful</button>
+              <button type="button" class="chip" data-value="Direct">Direct</button>
+              <button type="button" class="chip" data-value="Calm">Calm</button>
+              <button type="button" class="chip" data-value="Expert">Expert</button>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="voice_use">Words or phrases you like to use <span class="opt">optional</span></label>
+            <input id="voice_use" name="voice_use" type="text" maxlength="200">
+          </div>
+          <div class="form-field">
+            <label for="voice_avoid">Words you never want to use <span class="opt">optional</span></label>
+            <input id="voice_avoid" name="voice_avoid" type="text" maxlength="200">
+          </div>
+          <div class="form-field">
+            <label for="voice_notes">Anything else about how you sound? <span class="opt">optional</span></label>
+            <textarea id="voice_notes" name="voice_notes" rows="3" maxlength="400"></textarea>
+          </div>
+        </section>
+
+        <!-- ---------- 8. goals ---------- -->
+        <section class="step" data-step="goals" hidden>
+          <div class="form-field">
+            <label>What do you want more of?</label>
+            <p class="hint">Pick as many as you like.</p>
+            <div class="chips" data-chips="goals" role="group" aria-label="Marketing goals">
+              <button type="button" class="chip" data-value="More leads">More leads</button>
+              <button type="button" class="chip" data-value="More sales">More sales</button>
+              <button type="button" class="chip" data-value="Better quality leads">Better quality leads</button>
+              <button type="button" class="chip" data-value="Launch something new">Launch something new</button>
+              <button type="button" class="chip" data-value="Grow on social media">Grow on social media</button>
+              <button type="button" class="chip" data-value="More email subscribers">More email subscribers</button>
+              <button type="button" class="chip" data-value="Charge higher prices">Charge higher prices</button>
+              <button type="button" class="chip" data-value="Save time">Save time</button>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="main_goal">What is the one result you want most?</label>
+            <textarea id="main_goal" name="main_goal" rows="3" maxlength="400" required></textarea>
+          </div>
+          <div class="form-field">
+            <label for="goal_target">By when, and how much? <span class="opt">optional</span></label>
+            <input id="goal_target" name="goal_target" type="text" maxlength="120" placeholder="10 new clients in 3 months">
+          </div>
+          <div class="form-field">
+            <label>Which channels do you want to use? <span class="opt">optional</span></label>
+            <div class="chips" data-chips="channels" role="group" aria-label="Channels">
+              <button type="button" class="chip" data-value="Email">Email</button>
+              <button type="button" class="chip" data-value="LinkedIn">LinkedIn</button>
+              <button type="button" class="chip" data-value="Instagram">Instagram</button>
+              <button type="button" class="chip" data-value="TikTok">TikTok</button>
+              <button type="button" class="chip" data-value="YouTube">YouTube</button>
+              <button type="button" class="chip" data-value="Blog">Blog</button>
+              <button type="button" class="chip" data-value="Podcast">Podcast</button>
+              <button type="button" class="chip" data-value="Events">Events</button>
+              <button type="button" class="chip" data-value="Referrals">Referrals</button>
+            </div>
+          </div>
+        </section>
+
+      </form>
+
+      <div class="wizard-foot">
+        <button type="button" class="btn btn-quiet" id="backButton">Back</button>
+        <button type="button" class="btn btn-primary" id="nextButton">Next</button>
+      </div>
+
+    </div>
+
+    <p class="auth-note" style="max-width:640px;margin:18px auto 0">
+      <strong>This is a demo.</strong> There is no server and no database in this
+      project, so your answers are saved inside this browser only, linked to your
+      workspace. Do not type anything private here.
+    </p>
+
+  </div>
+
+  <!-- ============ the finish screen ============ -->
+  <section class="wizard-body done" id="doneScreen" hidden>
+    <div class="card done-card">
+      <span class="done-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="m5 13 4.5 4.5L19 7"/></svg>
+      </span>
+      <h1 id="doneTitle">Your business profile is ready</h1>
+      <p class="muted" id="doneText">Nice work. You can change any answer later.</p>
+
+      <dl class="rows done-rows" id="doneRows"></dl>
+
+      <div class="done-actions">
+        <a class="btn btn-primary" href="business.html?done=1">View my business profile</a>
+        <a class="btn btn-quiet" href="dashboard.html">Back to the dashboard</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<template id="serviceRowTemplate">
+  <div class="list-row">
+    <div class="list-row-head">
+      <span class="list-row-num">1</span>
+      <button type="button" class="link-btn" data-remove>Remove</button>
+    </div>
+    <input type="text" data-service="name" maxlength="80" placeholder="Service name" aria-label="Service name">
+    <input type="text" data-service="detail" maxlength="160" placeholder="What it includes (optional)" aria-label="What it includes">
+  </div>
+</template>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/onboarding.js"></script>
+</body>
+</html>

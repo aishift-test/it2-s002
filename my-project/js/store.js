@@ -16,6 +16,7 @@ var Store = (function () {
   var KEYS = {
     users:      'reachpilot.users',
     workspaces: 'reachpilot.workspaces',
+    profiles:   'reachpilot.businessProfiles',
     session:    'reachpilot.session'
   };
 
@@ -103,6 +104,37 @@ var Store = (function () {
     return workspace;
   }
 
+  /* ---------- business profiles ----------
+     One business profile for each workspace. Every profile points
+     at its workspace with "workspaceId", which is how the two are
+     linked together. A real database would use the same idea. */
+
+  function allProfiles() { return read(KEYS.profiles, []); }
+
+  function saveProfiles(list) { write(KEYS.profiles, list); }
+
+  function profileOfWorkspace(workspaceId) {
+    var found = allProfiles().filter(function (p) { return p.workspaceId === workspaceId; });
+    return found.length ? found[0] : null;
+  }
+
+  function addProfile(profile) {
+    var list = allProfiles();
+    list.push(profile);
+    saveProfiles(list);
+    return profile;
+  }
+
+  function updateProfile(profile) {
+    var list = allProfiles().map(function (p) { return p.id === profile.id ? profile : p; });
+    saveProfiles(list);
+    return profile;
+  }
+
+  function removeProfile(id) {
+    saveProfiles(allProfiles().filter(function (p) { return p.id !== id; }));
+  }
+
   /* ---------- the signed-in session ---------- */
 
   function getSession() { return read(KEYS.session, null); }
@@ -122,6 +154,11 @@ var Store = (function () {
     workspaceOfUser: workspaceOfUser,
     addWorkspace: addWorkspace,
     updateWorkspace: updateWorkspace,
+    allProfiles: allProfiles,
+    profileOfWorkspace: profileOfWorkspace,
+    addProfile: addProfile,
+    updateProfile: updateProfile,
+    removeProfile: removeProfile,
     getSession: getSession,
     setSession: setSession,
     clearSession: clearSession
