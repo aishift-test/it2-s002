@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="protected">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance overview · ReachPilot AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/business.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/connections.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/guard.js"></script>
+</head>
+<body>
+
+<div class="app">
+  <div class="main">
+
+    <header class="topbar">
+      <div class="topbar-text">
+        <h1>Performance overview</h1>
+        <p class="topbar-sub" id="pageSub">Loading…</p>
+      </div>
+      <a class="btn btn-quiet btn-sm" href="dashboard.html">Back to dashboard</a>
+    </header>
+
+    <main class="content">
+
+      <!-- ---------- nothing has been posted yet ---------- -->
+      <div class="card" id="emptyState" hidden>
+        <div class="card-head">
+          <div>
+            <h2>Nothing has been posted yet</h2>
+            <p>This page counts the posts you have really published. There are none yet.</p>
+          </div>
+        </div>
+        <div class="placeholder">
+          <p class="empty-title">No numbers to show</p>
+          <p style="margin:0">
+            Plan your posts in the calendar, publish them yourself, then tick them off.
+            Every post you tick shows up here.
+          </p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="calendar.html" style="margin-top:16px">Open my calendar</a>
+        <a class="btn btn-quiet btn-sm" href="content.html" style="margin-top:16px">Write my posts</a>
+      </div>
+
+      <!-- ---------- the report ---------- -->
+      <div id="reportView" hidden>
+
+        <div class="card strategy-hero">
+          <span class="hero-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7"/><path d="M3 20h18"/></svg>
+          </span>
+          <h2>How your posts are doing</h2>
+          <p class="muted">
+            Every post you have published, added up. Which platform brings the most,
+            which day works best, and the comments that are still waiting for an answer.
+          </p>
+
+          <div class="form-alert is-info">
+            <strong>Demo numbers.</strong> No platform can report back to this page — there is
+            no server. The likes and the comments are made up by this browser, from each post's
+            own id, so they stay the same every time you look. They are not real.
+          </div>
+
+          <div class="strategy-actions">
+            <button type="button" class="btn btn-quiet btn-sm" id="copyReportButton">Copy the report</button>
+            <a class="btn btn-quiet btn-sm" href="calendar.html">Open my calendar</a>
+          </div>
+        </div>
+
+        <!-- one row of filters, above everything they change -->
+        <div class="filter-row" id="filterRow" hidden>
+          <span class="filter-label">Platform</span>
+          <nav class="pill-nav" id="platformFilter" aria-label="Filter by platform"></nav>
+        </div>
+
+        <!-- the headline numbers -->
+        <div class="stat-grid kpi-grid" id="kpiGrid"></div>
+
+        <!-- posts by platform -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Posts published, by platform</h2>
+              <p id="platSub">—</p>
+            </div>
+          </div>
+          <div class="meter-list" id="platChart"></div>
+        </div>
+
+        <!-- likes by day -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Likes by day</h2>
+              <p id="daySub">—</p>
+            </div>
+            <span class="badge" id="dayBadge">Last 14 days</span>
+          </div>
+
+          <div class="dayplot">
+            <div class="dayplot-line"><span class="dayplot-max" id="dayMax">—</span></div>
+            <div class="daycols" id="dayChart"></div>
+            <div class="dayplot-line is-base"><span class="dayplot-max">0</span></div>
+          </div>
+
+          <p class="chart-foot" id="dayFoot"></p>
+        </div>
+
+        <!-- the comments that need an answer -->
+        <div class="card" id="commentsCard">
+          <div class="card-head">
+            <div>
+              <h2>Comments waiting for an answer</h2>
+              <p id="commentsSub">—</p>
+            </div>
+            <span class="badge" id="commentsBadge">—</span>
+          </div>
+
+          <div class="cmt-list" id="cmtList"></div>
+
+          <details class="cmt-done" id="doneBox" hidden>
+            <summary id="doneSummary">Comments you have answered</summary>
+            <div class="cmt-list is-done" id="doneList"></div>
+          </details>
+        </div>
+
+        <!-- every post, as a table -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Every published post</h2>
+              <p id="tableSub">—</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="ptable">
+              <thead>
+                <tr>
+                  <th scope="col">Day</th>
+                  <th scope="col">Platform</th>
+                  <th scope="col">Post</th>
+                  <th scope="col" class="num">Likes</th>
+                  <th scope="col" class="num">Comments</th>
+                  <th scope="col" class="num">Shares</th>
+                </tr>
+              </thead>
+              <tbody id="postRows"></tbody>
+            </table>
+          </div>
+
+          <p class="chart-foot" id="tableFoot"></p>
+        </div>
+
+        <p class="auth-note">
+          <strong>This is a demo.</strong> The numbers are worked out by the rules in
+          <span class="mono">js/analytics.js</span>, from the posts you ticked off in your
+          calendar. No platform is asked for anything, nothing is sent anywhere, and no real
+          likes or comments are ever read. Answering a comment here only saves your words in
+          this browser.
+        </p>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/overview-page.js"></script>
+</body>
+</html>

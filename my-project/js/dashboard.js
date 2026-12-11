@@ -323,6 +323,68 @@ document.addEventListener('DOMContentLoaded', function () {
 
   paintConnectCard();
 
+  /* ---------- the performance card (Stage 7) ---------- */
+
+  function paintInsightCard() {
+    var workspace = Auth.currentWorkspace();
+    if (!workspace) { return; }
+
+    var status = $('insightStatus');
+    var line = $('insightLine');
+    var text = $('insightText');
+    var action = $('insightAction');
+
+    var calendar = Store.calendarOfWorkspace(workspace.id);
+    var entries = [];
+    ((calendar && calendar.entries) || []).forEach(function (entry) {
+      if (!entry.posted) { return; }
+      entries.push({
+        postId: entry.postId, packId: entry.packId, packName: entry.packName,
+        platform: entry.platform, date: entry.date, postedAt: entry.postedAt,
+        title: entry.title, angle: entry.angle
+      });
+    });
+
+    if (!entries.length) {
+      status.textContent = 'Nothing posted';
+      status.className = 'badge';
+      line.textContent = 'Tick a post off in your calendar and its numbers show up here.';
+      text.textContent = 'No post has been published yet.';
+      action.textContent = 'Open my calendar';
+      action.href = 'calendar.html';
+      return;
+    }
+
+    var profile = Business.current();
+    var answers = (profile && profile.answers) || {};
+    var record = Store.insightOfWorkspace(workspace.id);
+    var rows = Analytics.build({
+      workspaceId: workspace.id,
+      entries: entries,
+      overrides: (record && record.overrides) || {},
+      context: {
+        business: String(answers.business_name || '').trim(),
+        offer: String(answers.main_offer || '').trim(),
+        audience: String(answers.niche || '').trim()
+      }
+    });
+
+    var sum = Analytics.totals(rows);
+    status.textContent = sum.posts + (sum.posts === 1 ? ' post' : ' posts');
+    status.className = 'badge ' + (sum.waiting ? 'is-warn' : 'is-live');
+    line.textContent = sum.waiting
+      ? sum.waiting + (sum.waiting === 1 ? ' comment is' : ' comments are') +
+        ' waiting for your answer.'
+      : 'Every comment has an answer. These numbers are a demo.';
+    text.textContent = Analytics.number(sum.likes) + ' likes · ' +
+      Analytics.number(sum.comments) + ' comments · ' + Analytics.number(sum.shares) +
+      ' shares · ' + Analytics.byPlatform(rows).length + ' platforms (made up)';
+    action.textContent = 'See my numbers';
+    action.href = 'overview.html';
+  }
+
+  paintInsightCard();
+
   /* A short hello when somebody chose "save and finish later". */
   if (window.localStorage.getItem('reachpilot.savedDraft')) {
     window.localStorage.removeItem('reachpilot.savedDraft');

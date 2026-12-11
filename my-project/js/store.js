@@ -21,6 +21,7 @@ var Store = (function () {
     contents:   'reachpilot.leadContent',
     calendars:  'reachpilot.calendars',
     connections:'reachpilot.connections',
+    insights:   'reachpilot.insights',
     session:    'reachpilot.session'
   };
 
@@ -271,6 +272,37 @@ var Store = (function () {
     saveConnections(allConnections().filter(function (c) { return c.id !== id; }));
   }
 
+  /* ---------- the performance page (Stage 7) ----------
+     One record for each workspace. It holds the answers this
+     person typed for the made up comments. The numbers themselves
+     are worked out again each time, from the post ids. */
+
+  function allInsights() { return read(KEYS.insights, []); }
+
+  function saveInsights(list) { write(KEYS.insights, list); }
+
+  function insightOfWorkspace(workspaceId) {
+    var found = allInsights().filter(function (i) { return i.workspaceId === workspaceId; });
+    return found.length ? found[0] : null;
+  }
+
+  function addInsight(record) {
+    var list = allInsights();
+    list.push(record);
+    saveInsights(list);
+    return record;
+  }
+
+  function updateInsight(record) {
+    var list = allInsights().map(function (i) { return i.id === record.id ? record : i; });
+    saveInsights(list);
+    return record;
+  }
+
+  function removeInsight(id) {
+    saveInsights(allInsights().filter(function (i) { return i.id !== id; }));
+  }
+
   /* ---------- the signed-in session ---------- */
 
   function getSession() { return read(KEYS.session, null); }
@@ -317,6 +349,11 @@ var Store = (function () {
     addConnection: addConnection,
     updateConnection: updateConnection,
     removeConnection: removeConnection,
+    allInsights: allInsights,
+    insightOfWorkspace: insightOfWorkspace,
+    addInsight: addInsight,
+    updateInsight: updateInsight,
+    removeInsight: removeInsight,
     getSession: getSession,
     setSession: setSession,
     clearSession: clearSession

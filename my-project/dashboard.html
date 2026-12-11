@@ -15,6 +15,7 @@
 <script src="js/content.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/connections.js"></script>
+<script src="js/analytics.js"></script>
 <script src="js/guard.js"></script>
 </head>
 <body>
@@ -66,6 +67,11 @@
     <a class="side-link" href="connections.html">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5 6 18a3.5 3.5 0 0 1-5-5l3.5-3.5"/><path d="M14.5 9.5 18 6a3.5 3.5 0 0 1 5 5l-3.5 3.5"/><path d="M8.5 15.5 15.5 8.5"/></svg>
       Connected accounts
+    </a>
+
+    <a class="side-link" href="overview.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7"/><path d="M3 20h18"/></svg>
+      Performance overview
     </a>
 
     <button type="button" class="side-link" data-panel="account">
@@ -212,6 +218,21 @@
 
           <a class="btn btn-primary btn-sm" id="connectAction" href="connections.html"
              style="margin-top:16px">Connect my accounts</a>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Performance overview</h2>
+              <p id="insightLine">How your published posts are doing.</p>
+            </div>
+            <span class="badge" id="insightStatus">Nothing posted</span>
+          </div>
+
+          <p class="progress-text"><span id="insightText">No post has been published yet.</span></p>
+
+          <a class="btn btn-primary btn-sm" id="insightAction" href="overview.html"
+             style="margin-top:16px">See my numbers</a>
         </div>
 
       </section>
