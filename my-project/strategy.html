@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="protected">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing strategy · ReachPilot AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/business.js"></script>
+<script src="js/strategy.js"></script>
+<script src="js/guard.js"></script>
+</head>
+<body>
+
+<div class="app">
+  <div class="main">
+
+    <header class="topbar">
+      <div class="topbar-text">
+        <h1>Marketing strategy</h1>
+        <p class="topbar-sub" id="pageSub">Loading…</p>
+      </div>
+      <a class="btn btn-quiet btn-sm" href="dashboard.html">Back to dashboard</a>
+    </header>
+
+    <main class="content">
+
+      <!-- ---------- there is no business profile to work from ---------- -->
+      <div class="card" id="noProfile" hidden>
+        <div class="card-head">
+          <div>
+            <h2>Your business profile comes first</h2>
+            <p>The generator reads your Stage 2 answers. There are none yet.</p>
+          </div>
+        </div>
+        <div class="placeholder">
+          <p class="empty-title">Nothing to work from</p>
+          <p style="margin:0">Answer the eight onboarding steps, then come back and build your strategy.</p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="onboarding.html" style="margin-top:16px">Start onboarding</a>
+      </div>
+
+      <!-- ---------- profile is ready, no strategy yet ---------- -->
+      <div class="card strategy-hero" id="emptyState" hidden>
+        <span class="hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.4"/></svg>
+        </span>
+        <h2>Generate your marketing strategy</h2>
+        <p class="muted">
+          Nine parts, built from your own words: positioning, ideal customer, pain points,
+          messaging, content pillars, formats, brand voice, calls to action, and a 30 day plan.
+        </p>
+
+        <dl class="rows" id="profileSummary"></dl>
+
+        <button type="button" class="btn btn-primary" id="generateButton">Generate my strategy</button>
+        <p class="hint center" style="margin-top:12px">
+          It is built in your browser. Instant, free, and nothing leaves this computer.
+        </p>
+      </div>
+
+      <!-- ---------- the strategy ---------- -->
+      <div id="strategyView" hidden>
+
+        <div class="card strategy-hero">
+          <div class="card-head">
+            <div>
+              <h2 id="strategyName">Marketing strategy</h2>
+              <p id="strategyMeta">—</p>
+            </div>
+            <span class="badge is-live" id="strategyBadge">Ready</span>
+          </div>
+
+          <p class="linked-line" id="strategySource"></p>
+
+          <div class="strategy-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="regenerateButton">Regenerate</button>
+            <button type="button" class="btn btn-quiet btn-sm" id="copyButton">Copy as text</button>
+            <button type="button" class="btn btn-quiet btn-sm" id="newButton">New version</button>
+            <button type="button" class="btn btn-danger btn-sm" id="deleteButton">Delete</button>
+          </div>
+
+          <div class="picker" id="strategyPicker" hidden>
+            <label for="strategySelect">Saved strategies</label>
+            <select id="strategySelect"></select>
+          </div>
+        </div>
+
+        <div class="form-alert is-info" id="staleNote" hidden>
+          <span id="staleText"></span>
+        </div>
+
+        <nav class="pill-nav" id="pillNav" aria-label="Jump to a part of the strategy"></nav>
+
+        <div class="strategy-sections" id="strategySections"></div>
+
+        <p class="auth-note">
+          <strong>This is a demo.</strong> There is no server and no AI service here. Every line is
+          written by the rules in <span class="mono">js/strategy.js</span>, using your own Stage 2
+          answers. Everything is saved in this browser only.
+        </p>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ---------- a short "working" screen ---------- -->
+<div class="busy" id="busyScreen" hidden>
+  <div class="busy-card">
+    <span class="busy-spinner" aria-hidden="true"></span>
+    <p id="busyText">Working through your answers…</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/strategy-page.js"></script>
+</body>
+</html>

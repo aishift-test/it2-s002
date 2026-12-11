@@ -114,6 +114,54 @@ document.addEventListener('DOMContentLoaded', function () {
 
   paintBusinessCard();
 
+  /* ---------- the marketing strategy card (Stage 3) ---------- */
+
+  function paintStrategyCard() {
+    var workspace = Auth.currentWorkspace();
+    var profile = Business.current();
+    var ready = !!(profile && !Business.isBlank(profile.answers));
+
+    var status = $('strategyStatus');
+    var line = $('strategyLine');
+    var text = $('strategyText');
+    var action = $('strategyAction');
+
+    if (!workspace) { return; }
+
+    var list = Store.strategiesOfWorkspace(workspace.id).slice().sort(function (a, b) {
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+
+    if (!list.length) {
+      status.textContent = 'Not built';
+      status.className = 'badge';
+      line.textContent = ready
+        ? 'Your business profile is ready. Build your strategy from it.'
+        : 'Answer the onboarding steps first, then build your strategy.';
+      text.textContent = 'No strategy yet.';
+      action.textContent = ready ? 'Build my strategy' : 'Start with your business profile';
+      action.href = ready ? 'strategy.html' : 'onboarding.html';
+      return;
+    }
+
+    var newest = list[0];
+    var edited = Strategy.countEdited(newest);
+
+    status.textContent = edited ? edited + ' edited' : 'Ready';
+    status.className = 'badge ' + (edited ? 'is-warn' : 'is-live');
+    line.textContent = list.length > 1
+      ? 'You have ' + list.length + ' saved strategies. Newest: ' + newest.name + '.'
+      : 'Built from your business profile. Open it to read, edit or rebuild.';
+    text.textContent = 'Last saved ' +
+      new Date(newest.updatedAt || newest.createdAt).toLocaleString([], {
+        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+      });
+    action.textContent = 'Open my strategy';
+    action.href = 'strategy.html';
+  }
+
+  paintStrategyCard();
+
   /* A short hello when somebody chose "save and finish later". */
   if (window.localStorage.getItem('reachpilot.savedDraft')) {
     window.localStorage.removeItem('reachpilot.savedDraft');

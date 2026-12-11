@@ -11,6 +11,7 @@
 <script src="js/store.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/business.js"></script>
+<script src="js/strategy.js"></script>
 <script src="js/guard.js"></script>
 </head>
 <body>
@@ -42,6 +43,11 @@
     <a class="side-link" href="business.html">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5V6.2a1.7 1.7 0 0 1 1.7-1.7h7.6A1.7 1.7 0 0 1 15 6.2v14.3"/><path d="M15 10h3.3a1.7 1.7 0 0 1 1.7 1.7v8.8"/><path d="M3 20.5h18"/><path d="M7 8.5h4M7 12h4M7 15.5h4"/></svg>
       Business profile
+    </a>
+
+    <a class="side-link" href="strategy.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V9.8M10 19.5V4.5M16 19.5v-6.4"/><path d="M3 19.5h18"/></svg>
+      Marketing strategy
     </a>
 
     <button type="button" class="side-link" data-panel="account">
@@ -133,14 +139,16 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h2>What happens next</h2>
-              <p>Stage 1 and Stage 2 are finished. Stage 3 has not been started.</p>
+              <h2>Your marketing strategy</h2>
+              <p id="strategyLine">Nine parts, built from your business profile.</p>
             </div>
+            <span class="badge" id="strategyStatus">Not built</span>
           </div>
-          <div class="placeholder">
-            <p class="empty-title">Nothing to show yet</p>
-            <p style="margin:0">The work of the next stage goes here.</p>
-          </div>
+
+          <p class="progress-text"><span id="strategyText">No strategy yet.</span></p>
+
+          <a class="btn btn-primary btn-sm" id="strategyAction" href="strategy.html"
+             style="margin-top:16px">Build my strategy</a>
         </div>
 
       </section>

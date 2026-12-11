@@ -17,6 +17,7 @@ var Store = (function () {
     users:      'reachpilot.users',
     workspaces: 'reachpilot.workspaces',
     profiles:   'reachpilot.businessProfiles',
+    strategies: 'reachpilot.strategies',
     session:    'reachpilot.session'
   };
 
@@ -135,6 +136,41 @@ var Store = (function () {
     saveProfiles(allProfiles().filter(function (p) { return p.id !== id; }));
   }
 
+  /* ---------- marketing strategies ----------
+     A workspace can keep more than one strategy. Each one points
+     at its workspace, and remembers which business profile it was
+     built from. */
+
+  function allStrategies() { return read(KEYS.strategies, []); }
+
+  function saveStrategies(list) { write(KEYS.strategies, list); }
+
+  function strategiesOfWorkspace(workspaceId) {
+    return allStrategies().filter(function (s) { return s.workspaceId === workspaceId; });
+  }
+
+  function findStrategy(id) {
+    var found = allStrategies().filter(function (s) { return s.id === id; });
+    return found.length ? found[0] : null;
+  }
+
+  function addStrategy(strategy) {
+    var list = allStrategies();
+    list.push(strategy);
+    saveStrategies(list);
+    return strategy;
+  }
+
+  function updateStrategy(strategy) {
+    var list = allStrategies().map(function (s) { return s.id === strategy.id ? strategy : s; });
+    saveStrategies(list);
+    return strategy;
+  }
+
+  function removeStrategy(id) {
+    saveStrategies(allStrategies().filter(function (s) { return s.id !== id; }));
+  }
+
   /* ---------- the signed-in session ---------- */
 
   function getSession() { return read(KEYS.session, null); }
@@ -159,6 +195,12 @@ var Store = (function () {
     addProfile: addProfile,
     updateProfile: updateProfile,
     removeProfile: removeProfile,
+    allStrategies: allStrategies,
+    strategiesOfWorkspace: strategiesOfWorkspace,
+    findStrategy: findStrategy,
+    addStrategy: addStrategy,
+    updateStrategy: updateStrategy,
+    removeStrategy: removeStrategy,
     getSession: getSession,
     setSession: setSession,
     clearSession: clearSession
