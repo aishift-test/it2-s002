@@ -1076,4 +1076,13 @@ a  { color: var(--primary); }
   .s-text { font-size: 15px; }
 
   .s-edit-actions .btn { width: auto; }
+
+  /* There is room for all nine pills, so let them wrap. */
+  .pill-nav { flex-wrap: wrap; overflow: visible; }
+}
+
+/* On a phone the buttons drop below the heading. */
+@media (max-width: 759px) {
+  .strategy-card .card-head { flex-direction: column; }
+  .card-tools { justify-content: flex-start; }
 }

@@ -249,11 +249,12 @@ var Page = (function () {
      Painting the strategy
      ============================================================ */
 
-  function paintStrategy() {
+  /* The title, the time, and the little badge that counts hand edits. */
+  function paintHead() {
     $('strategyName').textContent = strategy.name;
     $('pageSub').textContent = businessName() + ' · built from your business profile';
     $('strategyMeta').textContent = 'Saved ' + prettyDate(strategy.updatedAt || strategy.createdAt) +
-      ' · ' + Strategy.sections.length + ' parts';
+      ' · ' + Strategy.sections().length + ' parts';
 
     var edited = Strategy.countEdited(strategy);
     var badge = $('strategyBadge');
@@ -262,7 +263,10 @@ var Page = (function () {
 
     $('strategySource').textContent = 'Built from the business profile of this workspace' +
       (profile ? ' (saved ' + prettyDate(profile.updatedAt) + ')' : '') + '.';
+  }
 
+  function paintStrategy() {
+    paintHead();
     paintStaleNote();
     paintPicker();
     paintSections();
@@ -314,7 +318,7 @@ var Page = (function () {
   function paintPills() {
     var nav = $('pillNav');
     nav.innerHTML = '';
-    Strategy.sections.forEach(function (section) {
+    Strategy.sections().forEach(function (section) {
       var link = el('a', 'pill', section.title);
       link.href = '#sec-' + section.key;
       nav.appendChild(link);
@@ -324,7 +328,7 @@ var Page = (function () {
   function paintSections() {
     var host = $('strategySections');
     host.innerHTML = '';
-    Strategy.sections.forEach(function (section) {
+    Strategy.sections().forEach(function (section) {
       host.appendChild(sectionCard(section));
     });
     paintPills();
@@ -448,6 +452,7 @@ var Page = (function () {
     part.items = next;
     if (changed) { part.edited = true; }
     touch();
+    paintHead();
     paintSections();
     toast(changed ? 'Your words are saved.' : 'Nothing changed.');
   }
