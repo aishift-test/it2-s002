@@ -2221,5 +2221,5 @@ body.is-locked { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .daycol::after { transition: none; }
+  .daycol-bar, .mrow-fill, .daytip { transition: none; }
 }
