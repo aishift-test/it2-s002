@@ -1,0 +1,129 @@
+/* ============================================================
+   ReachPilot AI — where the data lives
+   ------------------------------------------------------------
+   This project is HTML, CSS and JavaScript only. There is no
+   server. So all of the data is kept inside this browser, under
+   the browser's "localStorage".
+
+   Read this before you show the project to anyone:
+   the data stays on the one computer and the one browser that
+   made it. It is a demo. Anyone who uses that browser can open
+   the browser tools and read it. Never use a real password.
+   ============================================================ */
+
+var Store = (function () {
+
+  var KEYS = {
+    users:      'reachpilot.users',
+    workspaces: 'reachpilot.workspaces',
+    session:    'reachpilot.session'
+  };
+
+  /* ---------- small helpers ---------- */
+
+  function read(key, fallback) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      if (!raw) { return fallback; }
+      var value = JSON.parse(raw);
+      return value === null || value === undefined ? fallback : value;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function write(key, value) {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function uid(prefix) {
+    var bytes = new Uint8Array(8);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < bytes.length; i++) { bytes[i] = Math.floor(Math.random() * 256); }
+    }
+    var hex = Array.prototype.map.call(bytes, function (b) {
+      return ('0' + b.toString(16)).slice(-2);
+    }).join('');
+    return prefix + '_' + hex;
+  }
+
+  /* ---------- users ---------- */
+
+  function allUsers() { return read(KEYS.users, []); }
+
+  function saveUsers(list) { write(KEYS.users, list); }
+
+  function findUserByEmail(email) {
+    var wanted = String(email || '').trim().toLowerCase();
+    var found = allUsers().filter(function (u) { return u.email === wanted; });
+    return found.length ? found[0] : null;
+  }
+
+  function findUserById(id) {
+    var found = allUsers().filter(function (u) { return u.id === id; });
+    return found.length ? found[0] : null;
+  }
+
+  function addUser(user) {
+    var list = allUsers();
+    list.push(user);
+    saveUsers(list);
+    return user;
+  }
+
+  function updateUser(user) {
+    var list = allUsers().map(function (u) { return u.id === user.id ? user : u; });
+    saveUsers(list);
+    return user;
+  }
+
+  /* ---------- workspaces ---------- */
+
+  function allWorkspaces() { return read(KEYS.workspaces, []); }
+
+  function saveWorkspaces(list) { write(KEYS.workspaces, list); }
+
+  function workspaceOfUser(userId) {
+    var found = allWorkspaces().filter(function (w) { return w.ownerId === userId; });
+    return found.length ? found[0] : null;
+  }
+
+  function addWorkspace(workspace) {
+    var list = allWorkspaces();
+    list.push(workspace);
+    saveWorkspaces(list);
+    return workspace;
+  }
+
+  function updateWorkspace(workspace) {
+    var list = allWorkspaces().map(function (w) { return w.id === workspace.id ? workspace : w; });
+    saveWorkspaces(list);
+    return workspace;
+  }
+
+  /* ---------- the signed-in session ---------- */
+
+  function getSession() { return read(KEYS.session, null); }
+
+  function setSession(session) { write(KEYS.session, session); }
+
+  function clearSession() { window.localStorage.removeItem(KEYS.session); }
+
+  return {
+    uid: uid,
+    allUsers: allUsers,
+    findUserByEmail: findUserByEmail,
+    findUserById: findUserById,
+    addUser: addUser,
+    updateUser: updateUser,
+    allWorkspaces: allWorkspaces,
+    workspaceOfUser: workspaceOfUser,
+    addWorkspace: addWorkspace,
+    updateWorkspace: updateWorkspace,
+    getSession: getSession,
+    setSession: setSession,
+    clearSession: clearSession
+  };
+})();

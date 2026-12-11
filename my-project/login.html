@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="guest">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · ReachPilot AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/guard.js"></script>
+</head>
+<body>
+
+<main class="auth-page">
+  <div class="auth-card">
+
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/></svg>
+      </span>
+      <span class="brand-name">ReachPilot <span>AI</span></span>
+    </a>
+
+    <h1>Welcome back</h1>
+    <p class="auth-sub">Log in to open your workspace.</p>
+
+    <div class="form-alert" id="loginAlert" role="alert" hidden></div>
+
+    <form id="loginForm" novalidate>
+      <div class="form-field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+
+      <div class="form-field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+
+      <button class="btn btn-primary" id="loginButton" type="submit">Log in</button>
+    </form>
+
+    <p class="auth-foot"><a href="forgot-password.html">Forgot your password?</a></p>
+    <p class="auth-foot">New here? <a href="signup.html">Create an account</a></p>
+
+    <p class="auth-note">
+      <strong>This is a demo.</strong> There is no server in this project, so accounts
+      live inside this browser only. Please do not type a real password.
+    </p>
+
+  </div>
+</main>
+
+</body>
+</html>
