@@ -271,6 +271,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
     action.textContent = counts.due ? 'Post today’s content' : 'Open my calendar';
     action.href = 'calendar.html';
+
+    /* A gentle nudge when they sign in on a posting day. */
+    if (counts.due || counts.late) {
+      window.setTimeout(function () {
+        toast(counts.due
+          ? 'It is a posting day — ' + counts.due +
+            (counts.due === 1 ? ' post is' : ' posts are') + ' waiting for you'
+          : counts.late + ' post' + (counts.late === 1 ? ' is' : 's are') +
+            ' still waiting from earlier');
+      }, 900);
+    }
   }
 
   paintCalendarCard();

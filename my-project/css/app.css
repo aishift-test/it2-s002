@@ -1507,3 +1507,6 @@ body.is-locked { overflow: hidden; }
   .done-ring.is-on .done-circle,
   .done-ring.is-on .done-tick { animation: none; stroke-dashoffset: 0; }
 }
+
+/* the sticky header should never cover a card we scroll to */
+#dayCard, #settingsCard { scroll-margin-top: 86px; }

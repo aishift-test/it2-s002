@@ -420,8 +420,6 @@ document.addEventListener('DOMContentLoaded', function () {
       item.appendChild(el('p', 'muted small',
         'The post this was planned from has gone. Remove it, or add another one.'));
     } else {
-      item.appendChild(el('h3', 'day-item-title', post.hook || entry.title));
-
       var everyLine = Content.postLines(post);
       var lines = el('div', 'day-lines');
       everyLine.forEach(function (line, i) {
@@ -543,10 +541,37 @@ document.addEventListener('DOMContentLoaded', function () {
 
     paintReminder();
     paintWeek();
+    paintPlanNote();
     paintMonth();
     paintDay();
     paintAllChips();
     paintNotify();
+  }
+
+  /* How far ahead the calendar is planned, and what is still free. */
+  function paintPlanNote() {
+    var note = $('planNote');
+    var left = postsLeft().length;
+
+    if (!calendar.entries.length) {
+      note.textContent = 'Nothing is planned yet. Press "Fill my calendar".';
+      return;
+    }
+    if (left) {
+      note.textContent = left + ' post' + (left === 1 ? ' is' : 's are') +
+        ' not on the calendar yet. Press "Fill my calendar" to add ' +
+        (left === 1 ? 'it' : 'them') + '.';
+      return;
+    }
+
+    var latest = calendar.entries.reduce(function (max, e) {
+      return e.date > max ? e.date : max;
+    }, today);
+    var weeks = Math.max(1, Math.round(
+      (Calendar.fromKey(latest) - Calendar.fromKey(today)) / (7 * 86400000)));
+
+    note.textContent = 'Every post you have written is planned, about ' + weeks +
+      ' week' + (weeks === 1 ? '' : 's') + ' ahead. Write more posts to plan further.';
   }
 
   function paintAll() {
@@ -590,7 +615,7 @@ document.addEventListener('DOMContentLoaded', function () {
       toast(plan.added.length + ' post' + (plan.added.length === 1 ? '' : 's') +
         ' planned. ' + (plan.left
           ? plan.left + ' more are waiting — fill again for the next weeks.'
-          : 'That is all of your posts.'));
+          : 'That is every post you have written.'));
     }
   }
 
@@ -661,13 +686,14 @@ document.addEventListener('DOMContentLoaded', function () {
     var done = inWeek.filter(function (e) { return e.posted; }).length;
     var run = Calendar.streak(calendar, today);
 
+    var left = Calendar.counts(calendar, today).left;
     var line = inWeek.length
       ? done + ' of ' + inWeek.length + ' done this week'
       : 'Well done';
     if (run >= 2) { line += ' · ' + run + ' posting days in a row'; }
-    line += '. ' + (Calendar.counts(calendar, today).left
-      ? Calendar.counts(calendar, today).left + ' still to go.'
-      : 'Nothing left to post. Time to write more.');
+    line += left
+      ? '. ' + left + ' more planned.'
+      : '. Nothing left to post — time to write more.';
 
     $('doneCount').textContent = line;
 
