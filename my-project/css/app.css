@@ -1548,7 +1548,7 @@ body.is-locked { overflow: hidden; }
 
 /* ---------------- the platform cards ---------------- */
 
-.plat-grid { display: grid; gap: 14px; }
+.plat-grid { display: grid; gap: 14px; align-items: start; }
 
 .plat-card {
   border: 1px solid var(--line);
@@ -1802,6 +1802,13 @@ body.is-locked { overflow: hidden; }
 }
 .conn-ring.is-on .conn-circle { animation: draw-ring .5s ease-out forwards; }
 .conn-ring.is-on .conn-tick { animation: draw-tick .4s .28s ease-out forwards; }
+
+/* On a phone the name badge drops to its own line, so the
+   description keeps a readable width. */
+@media (max-width: 759px) {
+  .plat-card-head { flex-wrap: wrap; }
+  .plat-card-head .badge { order: 3; flex: 1 1 100%; justify-content: center; }
+}
 
 @media (min-width: 760px) {
   .plat-grid { grid-template-columns: 1fr 1fr; }
