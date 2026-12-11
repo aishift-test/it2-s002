@@ -250,12 +250,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var sum = Analytics.totals(rows);
     var best = list.length ? list[0] : null;
-    $('platSub').textContent = list.length
-      ? (best.posts === 1
+    $('platSub').textContent = !list.length
+      ? 'Nothing to show for this platform yet.'
+      : (sum.posts === 1
           ? platformName(best.platform) + ' has your only post so far.'
           : platformName(best.platform) + ' has the most: ' + best.posts + ' of ' + sum.posts +
-            ' posts, and ' + Analytics.number(best.likes) + ' likes.')
-      : 'Nothing to show for this platform yet.';
+            ' posts, and ' + Analytics.number(best.likes) + ' likes.');
   }
 
   function figure(value, label) {
