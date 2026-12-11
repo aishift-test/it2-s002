@@ -212,6 +212,69 @@ document.addEventListener('DOMContentLoaded', function () {
 
   paintContentCard();
 
+  /* ---------- the content calendar card (Stage 5) ---------- */
+
+  function paintCalendarCard() {
+    var workspace = Auth.currentWorkspace();
+    if (!workspace) { return; }
+
+    var status = $('calendarStatus');
+    var line = $('calendarLine');
+    var text = $('calendarText');
+    var action = $('calendarAction');
+
+    var packs = Store.contentsOfWorkspace(workspace.id);
+    var posts = packs.reduce(function (n, p) {
+      return n + ((p.posts || []).length || 0);
+    }, 0);
+    var hasPosts = posts > 0;
+
+    var calendar = Store.calendarOfWorkspace(workspace.id);
+
+    if (!calendar) {
+      status.textContent = 'Not set up';
+      status.className = 'badge';
+      line.textContent = hasPosts
+        ? 'Pick three days a week and the calendar plans your posts for you.'
+        : 'Write your posts first, then plan them here.';
+      text.textContent = 'No calendar yet.';
+      action.textContent = hasPosts ? 'Set up my calendar' : 'Write my posts first';
+      action.href = hasPosts ? 'calendar.html' : 'content.html';
+      return;
+    }
+
+    var today = Calendar.todayKey();
+    var counts = Calendar.counts(calendar, today);
+
+    if (counts.due) {
+      status.textContent = counts.due + ' to post today';
+      status.className = 'badge is-warn';
+      line.textContent = 'Today is one of your posting days.';
+    } else if (counts.late) {
+      status.textContent = counts.late + ' waiting';
+      status.className = 'badge is-warn';
+      line.textContent = 'You have posts from earlier that are still to publish.';
+    } else if (counts.left) {
+      status.textContent = 'All clear today';
+      status.className = 'badge is-live';
+      line.textContent = 'Your next post is on the way. Nothing to do today.';
+    } else {
+      status.textContent = 'All posted';
+      status.className = 'badge is-live';
+      line.textContent = 'Everything planned has been posted.';
+    }
+
+    var run = Calendar.streak(calendar, today);
+    text.textContent = Calendar.daysLabel(calendar.days) + ' · ' +
+      counts.posted + ' posted · ' + counts.left + ' to go' +
+      (run >= 2 ? ' · ' + run + ' posting days in a row' : '');
+
+    action.textContent = counts.due ? 'Post today’s content' : 'Open my calendar';
+    action.href = 'calendar.html';
+  }
+
+  paintCalendarCard();
+
   /* A short hello when somebody chose "save and finish later". */
   if (window.localStorage.getItem('reachpilot.savedDraft')) {
     window.localStorage.removeItem('reachpilot.savedDraft');

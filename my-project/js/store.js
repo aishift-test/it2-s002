@@ -19,6 +19,7 @@ var Store = (function () {
     profiles:   'reachpilot.businessProfiles',
     strategies: 'reachpilot.strategies',
     contents:   'reachpilot.leadContent',
+    calendars:  'reachpilot.calendars',
     session:    'reachpilot.session'
   };
 
@@ -207,6 +208,36 @@ var Store = (function () {
     saveContents(allContents().filter(function (c) { return c.id !== id; }));
   }
 
+  /* ---------- the content calendar ----------
+     One calendar for each workspace. It remembers which days of the
+     week this person posts on, and what is planned for each date. */
+
+  function allCalendars() { return read(KEYS.calendars, []); }
+
+  function saveCalendars(list) { write(KEYS.calendars, list); }
+
+  function calendarOfWorkspace(workspaceId) {
+    var found = allCalendars().filter(function (c) { return c.workspaceId === workspaceId; });
+    return found.length ? found[0] : null;
+  }
+
+  function addCalendar(calendar) {
+    var list = allCalendars();
+    list.push(calendar);
+    saveCalendars(list);
+    return calendar;
+  }
+
+  function updateCalendar(calendar) {
+    var list = allCalendars().map(function (c) { return c.id === calendar.id ? calendar : c; });
+    saveCalendars(list);
+    return calendar;
+  }
+
+  function removeCalendar(id) {
+    saveCalendars(allCalendars().filter(function (c) { return c.id !== id; }));
+  }
+
   /* ---------- the signed-in session ---------- */
 
   function getSession() { return read(KEYS.session, null); }
@@ -243,6 +274,11 @@ var Store = (function () {
     addContent: addContent,
     updateContent: updateContent,
     removeContent: removeContent,
+    allCalendars: allCalendars,
+    calendarOfWorkspace: calendarOfWorkspace,
+    addCalendar: addCalendar,
+    updateCalendar: updateCalendar,
+    removeCalendar: removeCalendar,
     getSession: getSession,
     setSession: setSession,
     clearSession: clearSession
