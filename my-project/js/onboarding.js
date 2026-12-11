@@ -191,13 +191,16 @@ document.addEventListener('DOMContentLoaded', function () {
   function saveNow() {
     window.clearTimeout(saveTimer);
     profile = Business.save(readAnswers(), current);
-    var now = new Date();
-    $('saveState').textContent = 'Saved at ' + now.getHours() + ':' +
-      ('0' + now.getMinutes()).slice(-2);
+    var at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    var state = $('saveState');
+    state.className = 'save-state';
+    state.textContent = 'Saved at ' + at;
   }
 
   function changed() {
-    $('saveState').textContent = 'Saving…';
+    var state = $('saveState');
+    state.className = 'save-state is-busy';
+    state.textContent = 'Saving…';
     window.clearTimeout(saveTimer);
     saveTimer = window.setTimeout(saveNow, 700);
   }
