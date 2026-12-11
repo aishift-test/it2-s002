@@ -51,6 +51,11 @@ a  { color: var(--primary); }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 .center { text-align: center; }
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  letter-spacing: -.01em;
+}
 
 /* ---------------- brand ---------------- */
 
@@ -267,9 +272,14 @@ a  { color: var(--primary); }
   flex-direction: column;
   gap: 6px;
   transform: translateX(-100%);
-  transition: transform .22s ease;
+  visibility: hidden;
+  transition: transform .22s ease, visibility 0s linear .22s;
 }
-.sidebar.is-open { transform: translateX(0); }
+.sidebar.is-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform .22s ease, visibility 0s;
+}
 .sidebar .brand { color: #fff; margin-bottom: 20px; }
 .sidebar .brand-name span { color: #8f93b5; }
 
@@ -346,8 +356,10 @@ a  { color: var(--primary); }
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
+.topbar-text { flex: 1; min-width: 0; }
 .topbar h1 { font-size: 18px; margin: 0; }
 .topbar-sub { font-size: 12.5px; color: var(--muted); margin: 0; }
+.top-signout { display: none; }
 
 .icon-btn {
   width: 40px;
@@ -482,10 +494,14 @@ a  { color: var(--primary); }
   .sidebar {
     position: static;
     transform: none;
+    visibility: visible;
+    transition: none;
     flex: 0 0 264px;
   }
+  .sidebar.is-open { transform: none; }
   .icon-btn.menu-btn { display: none; }
   .scrim { display: none; }
+  .top-signout { display: inline-flex; }
 
   .auth-card { padding: 36px 34px; }
 

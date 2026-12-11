@@ -177,5 +177,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   $('signOutButton').addEventListener('click', signOut);
   $('signOutButtonTop').addEventListener('click', signOut);
+  $('signOutButtonAccount').addEventListener('click', signOut);
 
 });

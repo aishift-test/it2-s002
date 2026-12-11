@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="protected">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · ReachPilot AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/guard.js"></script>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ sidebar ============ -->
+  <aside class="sidebar" id="sidebar">
+
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/></svg>
+      </span>
+      <span class="brand-name">ReachPilot <span>AI</span></span>
+    </a>
+
+    <p class="side-label">Menu</p>
+
+    <button type="button" class="side-link is-active" data-panel="overview">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Overview
+    </button>
+
+    <button type="button" class="side-link" data-panel="workspace">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 7.5v9L12 21 3 16.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>
+      Workspace
+    </button>
+
+    <button type="button" class="side-link" data-panel="account">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c0-3.6 3.1-6.2 7-6.2s7 2.6 7 6.2"/></svg>
+      Account
+    </button>
+
+    <div class="side-user">
+      <div class="who">
+        <span class="avatar" id="userInitials">··</span>
+        <span>
+          <span class="name" id="userName">…</span><br>
+          <span class="mail" id="userEmail">…</span>
+        </span>
+      </div>
+      <button type="button" class="btn btn-quiet btn-sm" id="signOutButton">Sign out</button>
+    </div>
+
+  </aside>
+
+  <button type="button" class="scrim" id="scrim" hidden aria-label="Close menu"></button>
+
+  <!-- ============ main ============ -->
+  <div class="main">
+
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" id="menuButton" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+
+      <div class="topbar-text">
+        <h1 id="pageTitle">Overview</h1>
+        <p class="topbar-sub" id="greeting">Welcome back</p>
+      </div>
+
+      <button type="button" class="btn btn-quiet btn-sm top-signout" id="signOutButtonTop">Sign out</button>
+    </header>
+
+    <main class="content">
+
+      <!-- ---------- overview ---------- -->
+      <section class="panel" id="panel-overview">
+
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="label">Your workspace</div>
+            <div class="value" id="workspaceBadge">—</div>
+          </div>
+          <div class="stat">
+            <div class="label">Plan</div>
+            <div class="value" id="workspacePlan">—</div>
+          </div>
+          <div class="stat">
+            <div class="label">Members</div>
+            <div class="value" id="workspaceSeats">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Your workspace is ready</h2>
+              <p>It was made for you the moment you signed up. It is private to you.</p>
+            </div>
+            <span class="badge is-live"><span class="badge-dot"></span>Active</span>
+          </div>
+          <button type="button" class="btn btn-quiet btn-sm" data-goto="workspace">See workspace settings</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>What happens next</h2>
+              <p>Stage 1 is finished. Stage 2 has not been started.</p>
+            </div>
+          </div>
+          <div class="placeholder">
+            <p class="empty-title">Nothing to show yet</p>
+            <p style="margin:0">This dashboard holds your account and your workspace. The work of the next stage goes here.</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ---------- workspace ---------- -->
+      <section class="panel" id="panel-workspace" hidden>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Workspace details</h2>
+              <p>Your own private space. Only you can open it.</p>
+            </div>
+          </div>
+
+          <dl class="rows">
+            <div class="row">
+              <dt>Name</dt>
+              <dd id="workspaceName">—</dd>
+            </div>
+            <div class="row">
+              <dt>Workspace ID</dt>
+              <dd><span class="mono" id="workspaceId">—</span></dd>
+            </div>
+            <div class="row">
+              <dt>Created</dt>
+              <dd id="workspaceCreated">—</dd>
+            </div>
+          </dl>
+
+          <button type="button" class="btn btn-quiet btn-sm" id="copyIdButton" style="margin-top:14px">Copy workspace ID</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Rename this workspace</h2>
+              <p>Pick a name that means something to you.</p>
+            </div>
+          </div>
+
+          <form id="renameForm" novalidate>
+            <div class="form-field">
+              <label for="renameInput">Workspace name</label>
+              <input id="renameInput" name="workspaceName" type="text" maxlength="50" required>
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">Save name</button>
+          </form>
+        </div>
+
+      </section>
+
+      <!-- ---------- account ---------- -->
+      <section class="panel" id="panel-account" hidden>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Your account</h2>
+              <p>This is the person signed in right now.</p>
+            </div>
+            <span class="avatar" id="accountInitials">··</span>
+          </div>
+
+          <dl class="rows">
+            <div class="row">
+              <dt>Name</dt>
+              <dd id="accountName">—</dd>
+            </div>
+            <div class="row">
+              <dt>Email</dt>
+              <dd id="accountEmail">—</dd>
+            </div>
+            <div class="row">
+              <dt>Member since</dt>
+              <dd id="accountSince">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Signing out</h2>
+              <p>Signing out closes your session on this browser.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="signOutButtonAccount">Sign out now</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>About this demo</h2>
+            </div>
+          </div>
+          <p class="muted small" style="margin:0">
+            There is no server in this project, so your account and your workspace are
+            saved inside this browser only. Anyone who uses this browser can read them
+            with the browser tools. Never use a real password here.
+          </p>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/dashboard.js"></script>
+</body>
+</html>
