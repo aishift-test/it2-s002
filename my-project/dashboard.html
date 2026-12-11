@@ -12,6 +12,7 @@
 <script src="js/auth.js"></script>
 <script src="js/business.js"></script>
 <script src="js/strategy.js"></script>
+<script src="js/content.js"></script>
 <script src="js/guard.js"></script>
 </head>
 <body>
@@ -48,6 +49,11 @@
     <a class="side-link" href="strategy.html">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V9.8M10 19.5V4.5M16 19.5v-6.4"/><path d="M3 19.5h18"/></svg>
       Marketing strategy
+    </a>
+
+    <a class="side-link" href="content.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9.5L5 20.5v-4H4z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg>
+      Lead generation
     </a>
 
     <button type="button" class="side-link" data-panel="account">
@@ -149,6 +155,21 @@
 
           <a class="btn btn-primary btn-sm" id="strategyAction" href="strategy.html"
              style="margin-top:16px">Build my strategy</a>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Lead generation content</h2>
+              <p id="contentLine">Posts for Facebook and LinkedIn, written from your profile.</p>
+            </div>
+            <span class="badge" id="contentStatus">Nothing yet</span>
+          </div>
+
+          <p class="progress-text"><span id="contentText">No posts written yet.</span></p>
+
+          <a class="btn btn-primary btn-sm" id="contentAction" href="content.html"
+             style="margin-top:16px">Write my posts</a>
         </div>
 
       </section>

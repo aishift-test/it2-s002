@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-guard="protected">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead generation content · ReachPilot AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/business.js"></script>
+<script src="js/strategy.js"></script>
+<script src="js/content.js"></script>
+<script src="js/post-image.js"></script>
+<script src="js/guard.js"></script>
+</head>
+<body>
+
+<div class="app">
+  <div class="main">
+
+    <header class="topbar">
+      <div class="topbar-text">
+        <h1>Lead generation content</h1>
+        <p class="topbar-sub" id="pageSub">Loading…</p>
+      </div>
+      <a class="btn btn-quiet btn-sm" href="dashboard.html">Back to dashboard</a>
+    </header>
+
+    <main class="content">
+
+      <!-- ---------- there is no business profile to work from ---------- -->
+      <div class="card" id="noProfile" hidden>
+        <div class="card-head">
+          <div>
+            <h2>Your business profile comes first</h2>
+            <p>The posts are written from your Stage 2 answers. There are none yet.</p>
+          </div>
+        </div>
+        <div class="placeholder">
+          <p class="empty-title">Nothing to work from</p>
+          <p style="margin:0">Answer the eight onboarding steps, then come back to write your posts.</p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="onboarding.html" style="margin-top:16px">Start onboarding</a>
+      </div>
+
+      <!-- ---------- nothing written yet ---------- -->
+      <div class="card strategy-hero" id="emptyState" hidden>
+        <span class="hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9.5L5 20.5v-4H4z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg>
+        </span>
+        <h2>Write your posts</h2>
+        <p class="muted">
+          Ready to publish posts for Facebook and LinkedIn, written from your business
+          profile and your marketing strategy. Every post ends with a call to action,
+          and every post can have its own picture.
+        </p>
+
+        <div class="form-alert is-info" id="noStrategyNote" hidden>
+          You have no marketing strategy yet. The posts will use your business profile.
+          <a href="strategy.html">Build your strategy first</a> for stronger wording.
+        </div>
+
+        <div class="form-field">
+          <label>Where will you post?</label>
+          <div class="chips" id="platformChips">
+            <button type="button" class="chip is-on" data-platform="facebook" aria-pressed="true">Facebook</button>
+            <button type="button" class="chip is-on" data-platform="linkedin" aria-pressed="true">LinkedIn</button>
+          </div>
+          <p class="hint">Pick one or both. Every post is written for the platform you pick.</p>
+        </div>
+
+        <div class="form-field">
+          <label for="perPlatform">How many posts for each one?</label>
+          <select id="perPlatform">
+            <option value="2">2 posts each</option>
+            <option value="3" selected>3 posts each</option>
+            <option value="4">4 posts each</option>
+            <option value="5">5 posts each</option>
+            <option value="6">6 posts each</option>
+          </select>
+          <p class="hint">Each post takes a different angle: problem, signs, proof, offer, story, question.</p>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="generateButton">Write my posts</button>
+      </div>
+
+      <!-- ---------- the posts ---------- -->
+      <div id="packView" hidden>
+
+        <div class="card strategy-hero">
+          <div class="card-head">
+            <div>
+              <h2 id="packName">Content pack</h2>
+              <p id="packMeta">—</p>
+            </div>
+            <span class="badge is-live" id="packBadge">Ready</span>
+          </div>
+
+          <p class="linked-line" id="packSource"></p>
+
+          <div class="strategy-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="regenerateButton">Regenerate all</button>
+            <button type="button" class="btn btn-quiet btn-sm" id="copyAllButton">Copy all as text</button>
+            <button type="button" class="btn btn-quiet btn-sm" id="newButton">New pack</button>
+            <button type="button" class="btn btn-danger btn-sm" id="deleteButton">Delete pack</button>
+          </div>
+
+          <div class="picker" id="packPicker" hidden>
+            <label for="packSelect">Saved packs</label>
+            <select id="packSelect"></select>
+          </div>
+        </div>
+
+        <nav class="pill-nav" id="filterNav" aria-label="Filter the posts"></nav>
+
+        <div class="post-list" id="postList"></div>
+
+        <p class="auth-note">
+          <strong>This is a demo.</strong> There is no server and no AI service here. Every post is
+          written by the rules in <span class="mono">js/content.js</span>, and every picture is drawn
+          in your browser by <span class="mono">js/post-image.js</span>. Read each post before you
+          publish it, and change anything that does not sound like you.
+        </p>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div class="busy" id="busyScreen" hidden>
+  <div class="busy-card">
+    <span class="busy-spinner" aria-hidden="true"></span>
+    <p id="busyText">Writing your posts…</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/content-page.js"></script>
+</body>
+</html>

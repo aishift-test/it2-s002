@@ -832,7 +832,26 @@ a  { color: var(--primary); }
   color: var(--muted);
   margin-bottom: 6px;
 }
-.picker select { width: 100%; }
+.picker select,
+.image-field select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  appearance: auto;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.picker select:focus,
+.image-field select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(91, 91, 214, .15);
+}
 
 .badge.is-warn { background: #fdf3e2; color: #9a6412; }
 
@@ -1085,4 +1104,110 @@ a  { color: var(--primary); }
 @media (max-width: 759px) {
   .strategy-card .card-head { flex-direction: column; }
   .card-tools { justify-content: flex-start; }
+}
+
+/* ============================================================
+   Stage 4 — lead generation posts and their pictures
+   ============================================================ */
+
+.post-list { display: grid; gap: 14px; max-width: 880px; }
+.post-card { padding: 18px; margin-bottom: 0; }
+
+.post-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.post-tags-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.plat {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+.plat.is-facebook { background: #1877f2; }
+.plat.is-linkedin { background: #0a66c2; }
+
+.angle-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.tag.is-used { background: #eef0f6; color: var(--muted); }
+
+.post-line {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.post-line:last-child { margin-bottom: 0; }
+.post-hook { font-size: 16.5px; font-weight: 700; letter-spacing: -.01em; }
+.post-ask { font-weight: 600; color: var(--primary); padding-top: 2px; }
+
+.post-hashtags {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--primary);
+  word-spacing: 3px;
+}
+.post-note {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: #fdf3e2;
+  color: #9a6412;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.post-count { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
+
+.post-edit { border-top: 1px dashed var(--line); padding-top: 4px; margin-top: 14px; }
+
+.s-input-single { min-height: 0; resize: none; }
+
+.post-image { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.post-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+.image-controls { display: grid; gap: 12px; margin-top: 14px; }
+.image-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pill.is-on {
+  background: linear-gradient(140deg, var(--primary-2), var(--primary));
+  border-color: transparent;
+  color: #fff;
+}
+
+@media (min-width: 760px) {
+  .post-card { padding: 22px 26px; }
+  .image-controls { grid-template-columns: 1fr 1fr; }
+  .post-canvas { max-width: 560px; }
 }

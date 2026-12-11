@@ -162,6 +162,56 @@ document.addEventListener('DOMContentLoaded', function () {
 
   paintStrategyCard();
 
+  /* ---------- the lead generation card (Stage 4) ---------- */
+
+  function paintContentCard() {
+    var workspace = Auth.currentWorkspace();
+    if (!workspace) { return; }
+
+    var profile = Business.current();
+    var ready = !!(profile && !Business.isBlank(profile.answers));
+    var strategies = Store.strategiesOfWorkspace(workspace.id);
+
+    var status = $('contentStatus');
+    var line = $('contentLine');
+    var text = $('contentText');
+    var action = $('contentAction');
+
+    var packs = Store.contentsOfWorkspace(workspace.id).slice().sort(function (a, b) {
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+
+    if (!packs.length) {
+      status.textContent = 'Nothing yet';
+      status.className = 'badge';
+      line.textContent = ready
+        ? 'Posts for Facebook and LinkedIn, written from your profile.'
+        : 'Answer the onboarding steps first, then write your posts.';
+      text.textContent = 'No posts written yet.';
+      action.textContent = ready ? 'Write my posts' : 'Start with your business profile';
+      action.href = ready ? 'content.html' : 'onboarding.html';
+      return;
+    }
+
+    var newest = packs[0];
+    var posts = newest.posts || [];
+    var facebook = posts.filter(function (p) { return p.platform === 'facebook'; }).length;
+    var linkedin = posts.filter(function (p) { return p.platform === 'linkedin'; }).length;
+    var used = posts.filter(function (p) { return p.status === 'used'; }).length;
+
+    status.textContent = posts.length + (posts.length === 1 ? ' post' : ' posts');
+    status.className = 'badge is-live';
+    line.textContent = packs.length > 1
+      ? 'You have ' + packs.length + ' packs. Newest: ' + newest.name + '.'
+      : newest.name + ' is ready to publish.';
+    text.textContent = facebook + ' for Facebook · ' + linkedin + ' for LinkedIn · ' +
+      used + ' marked as used' + (strategies.length ? '' : ' · no strategy yet');
+    action.textContent = 'Open my posts';
+    action.href = 'content.html';
+  }
+
+  paintContentCard();
+
   /* A short hello when somebody chose "save and finish later". */
   if (window.localStorage.getItem('reachpilot.savedDraft')) {
     window.localStorage.removeItem('reachpilot.savedDraft');
