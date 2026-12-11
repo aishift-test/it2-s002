@@ -234,8 +234,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
       var figures = el('div', 'mrow-figs');
       figures.appendChild(figure(item.posts, item.posts === 1 ? 'post' : 'posts'));
-      figures.appendChild(figure(Analytics.number(item.likes), 'likes'));
-      figures.appendChild(figure(Analytics.number(item.comments), 'comments'));
+      figures.appendChild(figure(Analytics.number(item.likes), item.likes === 1 ? 'like' : 'likes'));
+      figures.appendChild(figure(Analytics.number(item.comments),
+        item.comments === 1 ? 'comment' : 'comments'));
       if (item.waiting) {
         var waiting = el('span', 'fig is-warn');
         waiting.appendChild(el('span', 'stat-dot'));
@@ -270,13 +271,48 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* Round the top of the chart up to a friendly number, so the
      tallest column does not touch the ceiling. */
+  /* The little card that follows the pointer over a day. It lives
+     outside the chart and is placed by hand, so it can never push
+     the page sideways on a narrow screen. */
+  var tipColumn = null;
+
+  function showTip(column) {
+    var tip = $('dayTip');
+    tip.textContent = column.getAttribute('data-tip') || '';
+    tip.hidden = false;
+
+    var rect = column.getBoundingClientRect();
+    var half = tip.offsetWidth / 2;
+    var left = rect.left + rect.width / 2;
+    left = Math.max(10 + half, Math.min(window.innerWidth - 10 - half, left));
+
+    var above = rect.top - tip.offsetHeight - 10 >= 8;
+    tip.className = 'daytip' + (above ? '' : ' is-below');
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(above ? rect.top - 10 : rect.bottom + 10) + 'px';
+  }
+
+  function hideTip() {
+    tipColumn = null;
+    $('dayTip').hidden = true;
+  }
+
+  /* If the page moves under the pointer, the little card moves with
+     it, instead of pointing at the wrong day. */
+  function moveTip() { if (tipColumn) { showTip(tipColumn); } }
+
+  window.addEventListener('scroll', moveTip, { passive: true });
+  window.addEventListener('resize', moveTip);
+
+  /* The top of the chart: the next friendly number above the
+     tallest column, so the tallest one never touches the ceiling. */
   function niceMax(value) {
     if (value <= 0) { return 10; }
     var steps = [10, 20, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000];
     for (var i = 0; i < steps.length; i++) {
-      if (value <= steps[i]) { return steps[i]; }
+      if (value < steps[i]) { return steps[i]; }
     }
-    return Math.ceil(value / 500) * 500;
+    return Math.ceil((value + 1) / 500) * 500;
   }
 
   function paintDays() {
@@ -291,11 +327,13 @@ document.addEventListener('DOMContentLoaded', function () {
     var most = days.reduce(function (n, day) { return Math.max(n, day.likes); }, 0);
     var top = niceMax(most);
     var box = $('dayChart');
+    var names = $('dayLabels');
     clear(box);
+    clear(names);
 
-    $('dayMax').textContent = Analytics.number(top) + ' likes';
+    $('dayMax').textContent = Analytics.number(top);
 
-    days.forEach(function (day, index) {
+    days.forEach(function (day) {
       var column = el('div', 'daycol');
       column.setAttribute('tabindex', '0');
       column.setAttribute('data-tip', Analytics.longDayLabel(day.date) + ' · ' +
@@ -305,9 +343,11 @@ document.addEventListener('DOMContentLoaded', function () {
           : 'nothing posted'));
       column.setAttribute('aria-label', Analytics.longDayLabel(day.date) + ': ' +
         Analytics.number(day.likes) + ' likes, ' + Analytics.number(day.comments) + ' comments');
-      if (index < 2) { column.className += ' is-left'; }
-      if (index > days.length - 3) { column.className += ' is-right'; }
       if (day.posts) { column.className += ' has-posts'; }
+      column.addEventListener('mouseenter', function () { tipColumn = column; showTip(column); });
+      column.addEventListener('focus', function () { tipColumn = column; showTip(column); });
+      column.addEventListener('mouseleave', hideTip);
+      column.addEventListener('blur', hideTip);
 
       var plot = el('span', 'daycol-plot');
       var bar = el('span', 'daycol-bar');
@@ -318,8 +358,11 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       plot.appendChild(bar);
       column.appendChild(plot);
-      column.appendChild(el('span', 'daycol-day', String(Analytics.fromKey(day.date).getDate())));
       box.appendChild(column);
+
+      var name = el('span', 'daylabel' + (day.posts ? ' has-posts' : ''),
+        String(Analytics.fromKey(day.date).getDate()));
+      names.appendChild(name);
     });
 
     var busy = Analytics.busiestDay(rows);

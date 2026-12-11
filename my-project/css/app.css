@@ -1855,6 +1855,9 @@ body.is-locked { overflow: hidden; }
   color: var(--muted);
   flex: 0 0 auto;
 }
+/* the pills scroll sideways on a phone, so they must be allowed
+   to shrink inside the flex row */
+.filter-row .pill-nav { flex: 1 1 auto; min-width: 0; }
 
 /* ---------- the headline numbers ---------- */
 .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1919,7 +1922,10 @@ body.is-locked { overflow: hidden; }
 .fig.is-warn { color: #9a6412; font-weight: 600; align-items: center; gap: 6px; }
 
 /* ---------- likes by day: fourteen columns, one baseline ---------- */
-.dayplot { margin-top: 6px; padding-top: 30px; }
+.dayplot {
+  margin-top: 6px;
+  padding-left: 30px;      /* the gutter for the two axis numbers */
+}
 .dayplot-line {
   position: relative;
   height: 0;
@@ -1928,10 +1934,8 @@ body.is-locked { overflow: hidden; }
 .dayplot-line.is-base { border-top: 1px solid var(--line); }
 .dayplot-max {
   position: absolute;
-  left: 0;
+  right: calc(100% + 8px);
   top: -9px;
-  padding-right: 8px;
-  background: var(--surface);
   font-size: 11px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -1958,8 +1962,7 @@ body.is-locked { overflow: hidden; }
   justify-content: flex-end;
   align-items: center;
   width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
+  height: 100%;
 }
 .daycol-bar {
   display: block;
@@ -1969,26 +1972,28 @@ body.is-locked { overflow: hidden; }
   border-radius: 4px 4px 0 0;   /* rounded data end, flat on the baseline */
 }
 .daycol-bar.is-empty { display: none; }
-.daycol-day {
-  flex: 0 0 auto;
-  margin-top: 6px;
+.daylabels {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 2px;
+  margin-top: 8px;
+}
+.daylabel {
+  text-align: center;
   font-size: 11px;
   line-height: 1.4;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.daycol.has-posts .daycol-day { color: var(--text); font-weight: 600; }
+.daylabel.has-posts { color: var(--text); font-weight: 600; }
 
-/* the little card that follows the pointer */
-.daycol::after {
-  content: attr(data-tip);
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 6px);
-  transform: translateX(-50%) translateY(4px);
-  z-index: 6;
+/* the little card that follows the pointer. It sits outside the
+   chart on purpose: a fixed box cannot push the page sideways. */
+.daytip {
+  position: fixed;
+  z-index: 40;
   width: max-content;
-  max-width: 220px;
+  max-width: 240px;
   padding: 7px 10px;
   border-radius: 9px;
   background: var(--text);
@@ -1997,18 +2002,10 @@ body.is-locked { overflow: hidden; }
   line-height: 1.4;
   text-align: left;
   box-shadow: var(--shadow-sm);
-  opacity: 0;
   pointer-events: none;
-  transition: opacity .12s ease, transform .12s ease;
+  transform: translate(-50%, -100%);
 }
-.daycol:hover::after,
-.daycol:focus-visible::after { opacity: 1; transform: translateX(-50%) translateY(0); }
-.daycol.is-left::after { left: 0; transform: translateX(0) translateY(4px); }
-.daycol.is-left:hover::after,
-.daycol.is-left:focus-visible::after { transform: translateX(0) translateY(0); }
-.daycol.is-right::after { left: auto; right: 0; transform: translateX(0) translateY(4px); }
-.daycol.is-right:hover::after,
-.daycol.is-right:focus-visible::after { transform: translateX(0) translateY(0); }
+.daytip.is-below { transform: translate(-50%, 0); }
 
 .chart-foot { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
 
