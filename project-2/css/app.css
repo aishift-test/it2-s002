@@ -299,17 +299,18 @@ a:hover { text-decoration: underline; }
 .nav-count.is-bad { background: rgba(220, 38, 38, .22); color: #fecaca; }
 
 .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
-.side-note {
+.side-user {
   display: flex;
-  gap: 8px;
-  padding: 11px 12px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, .05);
   border: 1px solid rgba(255, 255, 255, .07);
-  color: #8fa0bb;
-  font-size: 11.5px;
-  line-height: 1.45;
 }
+.side-user-text { display: flex; flex-direction: column; min-width: 0; }
+.side-user-text strong { color: #e2e8f0; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-user-text span { font-size: 11px; color: #8b9ab5; }
 .side-foot .btn-quiet {
   background: rgba(255, 255, 255, .06);
   border-color: rgba(255, 255, 255, .1);
@@ -374,6 +375,8 @@ a:hover { text-decoration: underline; }
   cursor: pointer;
 }
 .search-clear:hover { background: var(--line); color: var(--text); }
+/* the clear button is only there when there is something to clear */
+.search-clear[hidden] { display: none; }
 
 /* ---------- 5. the toolbar above a list ---------- */
 
@@ -1000,7 +1003,65 @@ a:hover { text-decoration: underline; }
   background: rgba(15, 23, 42, .38);
 }
 
-/* ---------- 10. phones and small screens ---------- */
+/* ---------- 10. the sign in page ---------- */
+
+body.is-locked .app { display: none; }
+
+.login {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow-y: auto;
+  background:
+    radial-gradient(900px 480px at 10% -10%, rgba(59, 130, 246, .38), transparent 62%),
+    radial-gradient(760px 420px at 110% 110%, rgba(14, 116, 144, .34), transparent 58%),
+    var(--sidebar);
+}
+.login[hidden] { display: none; }
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 28px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+.login-brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 700; color: var(--text); }
+.login-brand .brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(140deg, var(--primary-2), var(--primary));
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, .28);
+}
+.login-card h1 { font-size: 23px; margin-top: 22px; }
+.login-sub { font-size: 13.5px; color: var(--muted); margin: 6px 0 20px; }
+.login-card .field { margin-bottom: 14px; }
+.login-note {
+  display: flex;
+  gap: 9px;
+  padding: 11px 12px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.login-note .icon { flex: 0 0 auto; margin-top: 1px; color: var(--primary); }
+.login-note strong { color: #334155; }
+.login-btn { width: 100%; justify-content: center; }
+
+/* ---------- 11. phones and small screens ---------- */
 
 @media (max-width: 1180px) {
   .two-col { grid-template-columns: 1fr; }

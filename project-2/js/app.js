@@ -391,7 +391,7 @@
     rows.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
     rows = rows.slice(0, 6);
     var html = '<div class="card"><div class="card-head"><div><h2>Latest activity</h2>' +
-      '<p class="card-sub">What the team did, newest first.</p></div></div>';
+      '<p class="card-sub">What you did, newest first.</p></div></div>';
     if (!rows.length) { return html + '<p class="card-note">Nothing has happened yet.</p></div>'; }
     html += '<ul class="feed">';
     for (var k = 0; k < rows.length; k++) {
@@ -918,7 +918,7 @@
 
       var see = event.target.closest('[data-see]');
       if (see) {
-        state.employeeId = see.getAttribute('data-see');
+        state.targetId = see.getAttribute('data-see');
         state.view = 'all';
         render();
         return;
@@ -1014,11 +1014,85 @@
     render();
   }
 
-  /* ---------- 6. start ---------- */
+  /* ---------- 6. the sign in ----------
+     There is no server here, so this is not a real password
+     check. The password is never saved and never sent
+     anywhere. Only the name is kept, in this browser. */
+
+  var USER_KEY = 'followuphub.user.v1';
+
+  function readUser() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(USER_KEY); } catch (e) { raw = null; }
+    if (!raw) { return ''; }
+    try {
+      var parsed = JSON.parse(raw);
+      return parsed && parsed.name ? String(parsed.name) : '';
+    } catch (e) { return ''; }
+  }
+
+  function saveUser(name) {
+    try { window.localStorage.setItem(USER_KEY, JSON.stringify({ name: name })); } catch (e) { /* blocked */ }
+  }
+
+  function showUser() {
+    var name = state.user;
+    $('sideName').textContent = name;
+    $('sideAvatar').textContent = initialsOf(name);
+  }
+
+  function signIn() {
+    var name = $('loginName').value.trim();
+    var error = $('loginError');
+    if (!name) {
+      error.textContent = 'Please write your name first.';
+      error.hidden = false;
+      $('loginName').focus();
+      return;
+    }
+    error.hidden = true;
+    $('loginPass').value = '';       /* the password is thrown away, never saved */
+    state.user = name;
+    saveUser(name);
+    showUser();
+    $('loginScreen').hidden = true;
+    document.body.classList.remove('is-locked');
+    render();
+  }
+
+  function signOut() {
+    if (!window.confirm('Sign out? Your follow-ups stay saved in this browser.')) { return; }
+    closeDrawer();
+    closeForm();
+    state.user = '';
+    try { window.localStorage.removeItem(USER_KEY); } catch (e) { /* blocked */ }
+    $('loginName').value = '';
+    $('loginPass').value = '';
+    $('loginError').hidden = true;
+    $('loginScreen').hidden = false;
+    document.body.classList.add('is-locked');
+    $('loginName').focus();
+  }
+
+  /* ---------- 7. start ---------- */
 
   function start() {
     state.items = Store.all();
+    state.user = readUser();
     bind();
+    $('loginForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      signIn();
+    });
+    if (state.user) {
+      showUser();
+      $('loginScreen').hidden = true;
+      document.body.classList.remove('is-locked');
+    } else {
+      document.body.classList.add('is-locked');
+      $('loginScreen').hidden = false;
+      $('loginName').focus();
+    }
     render();
   }
 
