@@ -74,7 +74,7 @@ function stamp(iso) {
 function dueLine(item) {
   var gap = daysBetween(todayKey(), item.due);
   if (item.status === 'completed') {
-    return { text: 'Done ' + shortDate(item.completedAt ? item.completedAt.slice(0, 10) : item.due), tone: 'good' };
+    return { text: 'Finished ' + shortDate(item.completedAt ? item.completedAt.slice(0, 10) : item.due), tone: 'good' };
   }
   if (gap < 0) {
     var late = Math.abs(gap);
@@ -262,7 +262,10 @@ function seedItems() {
   for (var i = 0; i < SEED.length; i++) {
     var s = SEED[i];
     var due = offsetKey(s.dueIn);
-    var created = offsetKey(s.dueIn - 4);
+    /* the follow-up was written down a few days before it was due,
+       but never later than yesterday, so nothing is "added" in the future */
+    var created = offsetKey(Math.min(s.dueIn - 4, -1) - (i % 5));
+    var createdAt = created + 'T' + pad2(9 + (i % 7)) + ':' + pad2((i * 13) % 60) + ':00.000Z';
     var item = {
       id: 'fu_' + (i + 1),
       ref: 'FU-' + (2000 + i + 1),
@@ -275,9 +278,9 @@ function seedItems() {
       priority: s.priority,
       status: s.status,
       channel: s.channel,
-      createdAt: created + 'T09:00:00.000Z',
+      createdAt: createdAt,
       completedAt: s.status === 'completed' ? offsetKey(s.completedDaysAgo) + 'T' + s.time + ':00.000Z' : '',
-      activity: [{ at: created + 'T09:00:00.000Z', text: 'Follow-up created and given to ' + employeeById(s.employeeId).name }]
+      activity: [{ at: createdAt, text: 'Follow-up created and given to ' + employeeById(s.employeeId).name }]
     };
     if (s.status === 'completed') {
       item.activity.push({ at: item.completedAt, text: 'Marked as done' });

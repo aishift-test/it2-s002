@@ -277,16 +277,23 @@
     '</div>';
   }
 
+  /* the biggest number on the chart's side, rounded up to something easy to read */
+  function niceMax(value) {
+    var steps = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100];
+    for (var i = 0; i < steps.length; i++) { if (value <= steps[i]) { return steps[i]; } }
+    return Math.ceil(value / 50) * 50;
+  }
+
   function chartHtml() {
     var days = Stats.completedLastWeek(state.items);
     var most = 0;
     for (var i = 0; i < days.length; i++) { if (days[i].count > most) { most = days[i].count; } }
-    var top = Math.max(4, most);
+    var top = most > 0 ? niceMax(most) : 0;
     var bars = '';
     var labels = '';
     for (var j = 0; j < days.length; j++) {
       var d = days[j];
-      var pct = Math.round((d.count / top) * 100);
+      var pct = top ? Math.round((d.count / top) * 100) : 0;
       var name = DAY_NAMES[keyToDate(d.key).getDay()].slice(0, 3);
       var tip = longDate(d.key) + ' — ' + (d.count === 0 ? 'nothing finished' : d.count + (d.count === 1 ? ' follow-up finished' : ' follow-ups finished'));
       bars += '<div class="bar-col" tabindex="0" data-tip="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
@@ -306,6 +313,7 @@
       '<span class="pill is-soft">' + Icons.svg('check-check', 13) + 'Last 7 days</span></div>' +
       '<div class="chart">' +
         '<div class="chart-axis"><span class="axis-top">' + top + '</span><span class="axis-zero">0</span></div>' +
+
         '<div class="chart-bars">' + bars + '</div>' +
       '</div>' +
       '<div class="chart-labels">' + labels + '</div>' +
@@ -495,15 +503,21 @@
     state.openId = id;
     $('drawer').innerHTML = drawerHtml(item);
     $('drawerWrap').hidden = false;
+    $('scrim').classList.remove('is-menu');
     $('scrim').hidden = false;
     void $('drawerWrap').offsetWidth;   /* let the browser draw it once, so it can slide in */
     $('drawerWrap').classList.add('is-open');
   }
 
+  function hideScrim() {
+    $('scrim').hidden = true;
+    $('scrim').classList.remove('is-menu');
+  }
+
   function closeDrawer() {
     state.openId = '';
     $('drawerWrap').classList.remove('is-open');
-    $('scrim').hidden = true;
+    if ($('modalWrap').hidden) { hideScrim(); }
     window.setTimeout(function () { $('drawerWrap').hidden = true; }, 220);
   }
 
@@ -569,9 +583,9 @@
         '<input id="f-title" type="text" value="' + esc(f.title) + '" placeholder="e.g. Send the updated proposal" autocomplete="off"></label>' +
       '<label class="field"><span>Notes</span>' +
         '<textarea id="f-desc" rows="3" placeholder="What was said, what they asked for, what to bring.">' + esc(f.description) + '</textarea></label>' +
+      '<label class="field"><span>Assigned to</span>' +
+        '<select id="f-employee">' + optionList(EMPLOYEES, f.employeeId) + '</select></label>' +
       '<div class="form-grid">' +
-        '<label class="field"><span>Assigned to</span>' +
-          '<select id="f-employee">' + optionList(EMPLOYEES, f.employeeId) + '</select></label>' +
         '<label class="field"><span>Deadline</span>' +
           '<input id="f-due" type="date" value="' + esc(f.due) + '"></label>' +
         '<label class="field"><span>Time</span>' +
@@ -583,6 +597,7 @@
       '<p class="form-error" id="formError" hidden></p>';
 
     $('modalWrap').hidden = false;
+    $('scrim').classList.remove('is-menu');
     $('scrim').hidden = false;
     void $('modalWrap').offsetWidth;
     $('modalWrap').classList.add('is-open');
@@ -592,7 +607,7 @@
   function closeForm() {
     state.editingId = '';
     $('modalWrap').classList.remove('is-open');
-    $('scrim').hidden = true;
+    if ($('drawerWrap').hidden) { hideScrim(); }
     window.setTimeout(function () { $('modalWrap').hidden = true; }, 200);
   }
 
@@ -754,11 +769,13 @@
 
     $('menuButton').addEventListener('click', function () {
       $('sidebar').classList.add('is-open');
+      $('scrim').classList.add('is-menu');
       $('scrim').hidden = false;
     });
 
     $('scrim').addEventListener('click', function () {
       $('sidebar').classList.remove('is-open');
+      hideScrim();
       closeDrawer();
       closeForm();
     });
@@ -871,6 +888,7 @@
       if (!$('modalWrap').hidden) { closeForm(); return; }
       if (!$('drawerWrap').hidden) { closeDrawer(); return; }
       $('sidebar').classList.remove('is-open');
+      hideScrim();
     });
 
     window.addEventListener('resize', moveTip);
@@ -880,7 +898,7 @@
   function goTo(view) {
     state.view = view;
     $('sidebar').classList.remove('is-open');
-    $('scrim').hidden = true;
+    hideScrim();
     window.scrollTo(0, 0);
     render();
   }
