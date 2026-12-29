@@ -20,12 +20,13 @@
     items: [],
     view: 'dashboard',
     search: '',
-    employeeId: 'all',
+    targetId: 'all',
     priority: 'all',
     status: 'all',
     sort: 'due',
     openId: '',
-    editingId: ''
+    editingId: '',
+    user: ''
   };
 
   var VIEWS = [
@@ -35,7 +36,7 @@
     { key: 'overdue', label: 'Overdue', icon: 'alert-triangle', bucket: 'overdue' },
     { key: 'completed', label: 'Completed', icon: 'check-circle', bucket: 'completed' },
     { key: 'all', label: 'All follow-ups', icon: 'list' },
-    { key: 'team', label: 'Team', icon: 'users' }
+    { key: 'who', label: 'Who it is with', icon: 'users' }
   ];
 
   var TITLES = {
@@ -43,9 +44,9 @@
     today: ['Due today', 'These are promised for today.'],
     upcoming: ['Upcoming', 'Planned for the next days and weeks.'],
     overdue: ['Overdue', 'These went past their date. Do these first.'],
-    completed: ['Completed', 'Everything the team has finished.'],
-    all: ['All follow-ups', 'Every follow-up in the workspace.'],
-    team: ['Team', 'Who is carrying what right now.']
+    completed: ['Completed', 'Everything you have finished.'],
+    all: ['All follow-ups', 'Every follow-up in your list.'],
+    who: ['Who it is with', 'Every team, client and person you follow up with.']
   };
 
   /* ---------- 2. small helpers ---------- */
@@ -142,7 +143,7 @@
   function matches(item, q) {
     var hay = [item.title, item.description, item.ref, item.client.name, item.client.company,
       item.client.email, item.ticketId, item.asanaId, item.notes,
-      employeeById(item.employeeId).name].join(' ').toLowerCase();
+      targetById(item.targetId).name].join(' ').toLowerCase();
     return hay.indexOf(q) !== -1;
   }
 
@@ -164,10 +165,10 @@
     var list = baseList();
     var q = state.search.trim().toLowerCase();
     if (q) { list = list.filter(function (i) { return matches(i, q); }); }
-    if (state.employeeId === 'none') {
-      list = list.filter(function (i) { return !i.employeeId; });
-    } else if (state.employeeId !== 'all') {
-      list = list.filter(function (i) { return i.employeeId === state.employeeId; });
+    if (state.targetId === 'none') {
+      list = list.filter(function (i) { return !i.targetId; });
+    } else if (state.targetId !== 'all') {
+      list = list.filter(function (i) { return i.targetId === state.targetId; });
     }
     if (state.priority !== 'all') {
       list = list.filter(function (i) { return i.priority === state.priority; });
@@ -180,7 +181,7 @@
 
   /* one follow-up, as a card */
   function cardHtml(item) {
-    var emp = employeeById(item.employeeId);
+    var who = targetById(item.targetId);
     var kind = typeInfo(item.type);
     var isDone = item.status === 'completed';
     return '' +
@@ -193,7 +194,7 @@
         '<h3 class="fu-title">' + esc(item.title) + '</h3>' +
         '<p class="fu-desc">' + esc(item.description) + '</p>' +
         '<div class="fu-meta">' +
-          '<span class="chip">' + Icons.avatar(emp, 20) + esc(emp.name) + '</span>' +
+          '<span class="chip">' + Icons.avatar(who, 20) + esc(who.name) + '</span>' +
           '<span class="chip">' + Icons.svg(kind.icon, 14) + esc(kind.label) + '</span>' +
           dueChip(item) +
           priorityPill(item.priority) +
@@ -221,11 +222,11 @@
 
   /* the toolbar above a list */
   function toolbarHtml(count) {
-    var empOptions = '<option value="all">Everyone</option>' +
-      '<option value="none"' + (state.employeeId === 'none' ? ' selected' : '') + '>' + esc(NOBODY.name) + '</option>';
-    for (var i = 0; i < EMPLOYEES.length; i++) {
-      empOptions += '<option value="' + EMPLOYEES[i].id + '"' +
-        (state.employeeId === EMPLOYEES[i].id ? ' selected' : '') + '>' + esc(EMPLOYEES[i].name) + '</option>';
+    var whoOptions = '<option value="all">Anyone</option>' +
+      '<option value="none"' + (state.targetId === 'none' ? ' selected' : '') + '>' + esc(NOT_SET.name) + '</option>';
+    for (var i = 0; i < TARGETS.length; i++) {
+      whoOptions += '<option value="' + TARGETS[i].id + '"' +
+        (state.targetId === TARGETS[i].id ? ' selected' : '') + '>' + esc(TARGETS[i].name) + '</option>';
     }
     var prioOptions = '<option value="all">Any priority</option>';
     for (var j = 0; j < PRIORITIES.length; j++) {
@@ -247,7 +248,7 @@
       '<span class="toolbar-count">' + count + (count === 1 ? ' follow-up' : ' follow-ups') + '</span>' +
       '<div class="toolbar-picks">' +
         '<label class="pick">' + Icons.svg('users', 15) +
-          '<select id="empFilter">' + empOptions + '</select></label>' +
+          '<select id="targetFilter">' + whoOptions + '</select></label>' +
         '<label class="pick">' + Icons.svg('flag', 15) +
           '<select id="prioFilter">' + prioOptions + '</select></label>' +
         '<label class="pick">' + Icons.svg('circle', 15) +
@@ -260,7 +261,7 @@
 
   function listViewHtml() {
     var list = visible();
-    var anyFilters = state.search || state.employeeId !== 'all' || state.priority !== 'all' || state.status !== 'all';
+    var anyFilters = state.search || state.targetId !== 'all' || state.priority !== 'all' || state.status !== 'all';
     if (!list.length) {
       var v = viewInfo(state.view);
       if (anyFilters) {
@@ -338,18 +339,18 @@
   }
 
   function workloadHtml() {
-    var rows = Stats.workload(state.items);
+    var rows = Stats.byTarget(state.items);
     var most = 1;
     for (var i = 0; i < rows.length; i++) { if (rows[i].open > most) { most = rows[i].open; } }
-    var html = '<div class="card"><div class="card-head"><div><h2>Who is carrying what</h2>' +
-      '<p class="card-sub">Open follow-ups for each person.</p></div></div><div class="work-list">';
+    var html = '<div class="card"><div class="card-head"><div><h2>Who it is with</h2>' +
+      '<p class="card-sub">Open follow-ups for each team and person.</p></div></div><div class="work-list">';
     for (var j = 0; j < rows.length; j++) {
       var r = rows[j];
       var pct = Math.round((r.open / most) * 100);
       html += '<div class="work-row">' +
-        '<span class="work-who">' + Icons.avatar(r.employee, 28) +
-          '<span class="work-name">' + esc(r.employee.name) +
-          '<span class="work-role">' + esc(r.employee.role) + '</span></span></span>' +
+        '<span class="work-who">' + Icons.avatar(r.target, 28) +
+          '<span class="work-name">' + esc(r.target.name) +
+          '<span class="work-role">' + esc(r.target.role) + '</span></span></span>' +
         '<span class="work-bar"><span class="work-fill" style="width:' + (r.open ? Math.max(6, pct) : 0) + '%"></span></span>' +
         '<span class="work-figs"><strong>' + r.open + '</strong> open' +
           (r.overdue ? ' · <span class="is-bad">' + r.overdue + ' late</span>' : '') + '</span>' +
@@ -362,8 +363,14 @@
     var list = Stats.attention(state.items).slice(0, 4);
     var html = '<div class="card"><div class="card-head"><div><h2>Needs attention first</h2>' +
       '<p class="card-sub">Late work, then what is due today.</p></div>' +
-      '<button type="button" class="btn btn-quiet btn-sm" data-view="overdue">See all late' +
-      Icons.svg('arrow-right', 15) + '</button></div>';
+      (state.items.length
+        ? '<button type="button" class="btn btn-quiet btn-sm" data-view="overdue">See all late' +
+          Icons.svg('arrow-right', 15) + '</button>'
+        : '') + '</div>';
+    if (!state.items.length) {
+      return html + '<p class="card-note">' + Icons.svg('sparkles', 16) +
+        'Your list is empty. Click New follow-up to add the first one.</p></div>';
+    }
     if (!list.length) {
       return html + '<p class="card-note">' + Icons.svg('sparkles', 16) +
         'Nothing is late and nothing is due today. Enjoy the quiet.</p></div>';
@@ -389,9 +396,9 @@
     html += '<ul class="feed">';
     for (var k = 0; k < rows.length; k++) {
       var r = rows[k];
-      var emp = employeeById(r.item.employeeId);
-      html += '<li class="feed-row">' + Icons.avatar(emp, 28) +
-        '<span class="feed-text"><strong>' + esc(emp.name) + '</strong> — ' + esc(r.text) +
+      var who = targetById(r.item.targetId);
+      html += '<li class="feed-row">' + Icons.avatar(who, 28) +
+        '<span class="feed-text"><strong>' + esc(who.name) + '</strong> — ' + esc(r.text) +
         '<span class="feed-when">' + esc(stamp(r.at)) + ' · ' + esc(r.item.ref) + '</span></span></li>';
     }
     return html + '</ul></div>';
@@ -413,18 +420,18 @@
       feedHtml();
   }
 
-  /* --- the team --- */
+  /* --- who it is with --- */
 
-  function teamHtml() {
-    var rows = Stats.workload(state.items);
+  function whoHtml() {
+    var rows = Stats.byTarget(state.items);
     var html = '<div class="team-grid">';
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
-      var mine = state.items.filter(function (x) { return x.employeeId === r.employee.id; });
+      var mine = state.items.filter(function (x) { return (x.targetId || '') === r.target.id; });
       var next = Buckets.open(mine).sort(byDue)[0];
       html += '<div class="card team-card">' +
-        '<div class="team-head">' + Icons.avatar(r.employee, 44) +
-          '<div><h3>' + esc(r.employee.name) + '</h3><p>' + esc(r.employee.role) + '</p></div>' +
+        '<div class="team-head">' + Icons.avatar(r.target, 44) +
+          '<div><h3>' + esc(r.target.name) + '</h3><p>' + esc(r.target.role) + '</p></div>' +
         '</div>' +
         '<div class="team-figs">' +
           '<span class="team-fig"><strong>' + r.open + '</strong><span>Open</span></span>' +
@@ -433,9 +440,9 @@
         '</div>' +
         (next
           ? '<p class="team-next">' + Icons.svg('arrow-right', 15) + '<span>Next: <strong>' + esc(next.title) +
-            '</strong> for ' + esc(next.client.company) + ' · ' + esc(dueLine(next).text) + '</span></p>'
+            '</strong> with ' + esc(next.client.company) + ' · ' + esc(dueLine(next).text) + '</span></p>'
           : '<p class="team-next">' + Icons.svg('sparkles', 15) + '<span>No open follow-ups.</span></p>') +
-        '<button type="button" class="btn btn-quiet btn-sm" data-see="' + (r.employee.id || 'none') + '">See their list' +
+        '<button type="button" class="btn btn-quiet btn-sm" data-see="' + (r.target.id || 'none') + '">See the list' +
           Icons.svg('arrow-right', 15) + '</button>' +
       '</div>';
     }
@@ -445,7 +452,7 @@
   function renderContent() {
     var html;
     if (state.view === 'dashboard') { html = dashboardHtml(); }
-    else if (state.view === 'team') { html = teamHtml(); }
+    else if (state.view === 'who') { html = whoHtml(); }
     else { html = listViewHtml(); }
     $('content').innerHTML = html;
   }
@@ -459,12 +466,12 @@
   /* ---------- 4a. the drawer ---------- */
 
   function drawerHtml(item) {
-    var emp = employeeById(item.employeeId);
+    var who = targetById(item.targetId);
     var kind = typeInfo(item.type);
     var isDone = item.status === 'completed';
     var url = safeUrl(item.link);
     var rows = [
-      ['briefcase', 'Assigned to', esc(emp.name) + ' · ' + esc(emp.role)],
+      ['users', 'Follow-up with', esc(who.name) + ' · ' + esc(who.role)],
       ['calendar', 'Reminder', esc(longDate(item.due)) + ' at ' + esc(item.time || '—')],
       ['flag', 'Priority', esc(priorityInfo(item.priority).label)],
       ['circle', 'Status', esc(statusInfo(item.status).label)],
@@ -563,12 +570,13 @@
 
   /* ---------- 4b. the form ---------- */
 
-  /* the people you can give a follow-up to. "Unassigned" is first. */
-  function optionList(list, chosen) {
-    var html = '<option value=""' + (chosen ? '' : ' selected') + '>' + esc(NOBODY.name) + ' — ' + esc(NOBODY.role) + '</option>';
-    for (var i = 0; i < list.length; i++) {
-      html += '<option value="' + list[i].id + '"' + (list[i].id === chosen ? ' selected' : '') + '>' +
-        esc(list[i].name) + ' — ' + esc(list[i].role) + '</option>';
+  /* who the follow-up is with. "Not set" comes first. */
+  function targetOptions(chosen) {
+    var html = '<option value=""' + (chosen ? '' : ' selected') + '>' +
+      esc(NOT_SET.name) + ' — ' + esc(NOT_SET.role) + '</option>';
+    for (var i = 0; i < TARGETS.length; i++) {
+      html += '<option value="' + TARGETS[i].id + '"' + (TARGETS[i].id === chosen ? ' selected' : '') + '>' +
+        esc(TARGETS[i].name) + ' — ' + esc(TARGETS[i].role) + '</option>';
     }
     return html;
   }
@@ -600,7 +608,7 @@
     var isNew = !item;
     var blank = {
       client: { name: '', company: '', email: '', phone: '' },
-      title: '', description: '', employeeId: '',
+      title: '', description: '', targetId: '',
       due: todayKey(), time: '09:00', priority: 'medium', status: 'pending', type: 'call',
       ticketId: '', asanaId: '', link: '', notes: ''
     };
@@ -643,8 +651,8 @@
         radioPicks('priority', PRIORITIES, f.priority, 'pr-') + '</div></div>' +
       '<div class="field"><span>Status <b class="req">*</b></span><div class="seg">' +
         radioPicks('status', STATUSES, f.status, 'st-') + '</div></div>' +
-      '<label class="field"><span>Assigned team member</span>' +
-        '<select id="f-employee">' + optionList(EMPLOYEES, f.employeeId) + '</select></label>' +
+      '<label class="field"><span>Who is this follow-up with?</span>' +
+        '<select id="f-target">' + targetOptions(f.targetId) + '</select></label>' +
 
       '<h3 class="form-section">' + Icons.svg('link', 15) + 'Extra details <em>(all optional)</em></h3>' +
       '<div class="form-grid">' +
@@ -716,7 +724,7 @@
       },
       title: title,
       description: description,
-      employeeId: $('f-employee').value,
+      targetId: $('f-target').value,
       due: due,
       time: time,
       priority: pickedRadio('priority'),
@@ -749,7 +757,7 @@
         client: fields.client,
         title: fields.title,
         description: fields.description,
-        employeeId: fields.employeeId,
+        targetId: fields.targetId,
         due: fields.due,
         time: fields.time,
         priority: fields.priority,
@@ -761,7 +769,7 @@
         notes: fields.notes,
         createdAt: new Date().toISOString(),
         completedAt: fields.status === 'completed' ? new Date().toISOString() : '',
-        activity: [{ at: new Date().toISOString(), text: 'Follow-up created and given to ' + employeeById(fields.employeeId).name }]
+        activity: [{ at: new Date().toISOString(), text: 'Follow-up created — with ' + targetById(fields.targetId).name }]
       });
       toast(ref + ' added');
     }
@@ -881,12 +889,14 @@
     /* the top bar */
     $('newButton').addEventListener('click', function () { openForm(''); });
     $('resetButton').addEventListener('click', function () {
-      if (!window.confirm('Put the sample data back? Anything you added or changed will be lost.')) { return; }
+      if (!window.confirm('Delete every follow-up? This cannot be undone.')) { return; }
       state.items = Store.reset();
       state.openId = '';
+      closeDrawer();
       render();
-      toast('Sample data is back');
+      toast('All follow-ups deleted');
     });
+    $('signOutButton').addEventListener('click', signOut);
 
     $('searchInput').addEventListener('input', function () {
       state.search = this.value;
@@ -933,7 +943,7 @@
 
     $('content').addEventListener('change', function (event) {
       var node = event.target;
-      if (node.id === 'empFilter') { state.employeeId = node.value; renderContent(); }
+      if (node.id === 'targetFilter') { state.targetId = node.value; renderContent(); }
       if (node.id === 'prioFilter') { state.priority = node.value; renderContent(); }
       if (node.id === 'statusFilter') { state.status = node.value; renderContent(); }
       if (node.id === 'sortPick') { state.sort = node.value; renderContent(); }
