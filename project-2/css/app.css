@@ -944,7 +944,7 @@ a:hover { text-decoration: underline; }
   border-radius: var(--radius-sm);
   background: #fdf1f1;
   border: 1px solid #f6d5d5;
-  color: var(--bad);
+  color: #b91c1c;
   font-size: 13px;
   font-weight: 550;
   margin-bottom: 16px;
