@@ -490,6 +490,14 @@
     var notesBox = item.notes
       ? '<h3 class="drawer-h3">Notes</h3><p class="drawer-notes">' + esc(item.notes) + '</p>'
       : '';
+    /* only show an email or a phone number if there is one */
+    var clientLines = '';
+    if (item.client.email) {
+      clientLines += '<a href="mailto:' + esc(item.client.email) + '">' + Icons.svg('mail', 14) + esc(item.client.email) + '</a>';
+    }
+    if (item.client.phone) {
+      clientLines += '<span>' + Icons.svg('phone', 14) + esc(item.client.phone) + '</span>';
+    }
     var steps = '';
     var acts = (item.activity || []).slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
     for (var j = 0; j < acts.length; j++) {
@@ -506,10 +514,7 @@
         '<div class="client-box">' + Icons.avatar({ initials: initialsOf(item.client.name), tone: 'slate' }, 44) +
           '<div><strong>' + esc(item.client.name) + '</strong>' +
           '<span class="client-co">' + Icons.svg('building', 14) + esc(item.client.company) + '</span>' +
-          '<span class="client-lines">' +
-            '<a href="mailto:' + esc(item.client.email) + '">' + Icons.svg('mail', 14) + esc(item.client.email) + '</a>' +
-            '<span>' + Icons.svg('phone', 14) + esc(item.client.phone) + '</span>' +
-          '</span></div>' +
+          '<span class="client-lines">' + clientLines + '</span></div>' +
         '</div>' +
         '<p class="drawer-desc">' + esc(item.description) + '</p>' +
         '<div class="drawer-tags">' + statusPill(item.status) + priorityPill(item.priority) + dueChip(item) + '</div>' +
