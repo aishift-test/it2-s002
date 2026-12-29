@@ -164,7 +164,9 @@
     var list = baseList();
     var q = state.search.trim().toLowerCase();
     if (q) { list = list.filter(function (i) { return matches(i, q); }); }
-    if (state.employeeId !== 'all') {
+    if (state.employeeId === 'none') {
+      list = list.filter(function (i) { return !i.employeeId; });
+    } else if (state.employeeId !== 'all') {
       list = list.filter(function (i) { return i.employeeId === state.employeeId; });
     }
     if (state.priority !== 'all') {
@@ -219,7 +221,8 @@
 
   /* the toolbar above a list */
   function toolbarHtml(count) {
-    var empOptions = '<option value="all">Everyone</option>';
+    var empOptions = '<option value="all">Everyone</option>' +
+      '<option value="none"' + (state.employeeId === 'none' ? ' selected' : '') + '>' + esc(NOBODY.name) + '</option>';
     for (var i = 0; i < EMPLOYEES.length; i++) {
       empOptions += '<option value="' + EMPLOYEES[i].id + '"' +
         (state.employeeId === EMPLOYEES[i].id ? ' selected' : '') + '>' + esc(EMPLOYEES[i].name) + '</option>';
@@ -432,7 +435,7 @@
           ? '<p class="team-next">' + Icons.svg('arrow-right', 15) + '<span>Next: <strong>' + esc(next.title) +
             '</strong> for ' + esc(next.client.company) + ' · ' + esc(dueLine(next).text) + '</span></p>'
           : '<p class="team-next">' + Icons.svg('sparkles', 15) + '<span>No open follow-ups.</span></p>') +
-        '<button type="button" class="btn btn-quiet btn-sm" data-see="' + r.employee.id + '">See their list' +
+        '<button type="button" class="btn btn-quiet btn-sm" data-see="' + (r.employee.id || 'none') + '">See their list' +
           Icons.svg('arrow-right', 15) + '</button>' +
       '</div>';
     }
