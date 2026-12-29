@@ -22,11 +22,10 @@
     search: '',
     employeeId: 'all',
     priority: 'all',
+    status: 'all',
     sort: 'due',
     openId: '',
-    editingId: '',
-    pickedPriority: 'medium',
-    pickedStatus: 'pending'
+    editingId: ''
   };
 
   var VIEWS = [
@@ -142,7 +141,8 @@
 
   function matches(item, q) {
     var hay = [item.title, item.description, item.ref, item.client.name, item.client.company,
-      item.client.email, employeeById(item.employeeId).name].join(' ').toLowerCase();
+      item.client.email, item.ticketId, item.asanaId, item.notes,
+      employeeById(item.employeeId).name].join(' ').toLowerCase();
     return hay.indexOf(q) !== -1;
   }
 
@@ -170,13 +170,16 @@
     if (state.priority !== 'all') {
       list = list.filter(function (i) { return i.priority === state.priority; });
     }
+    if (state.status !== 'all') {
+      list = list.filter(function (i) { return i.status === state.status; });
+    }
     return sortList(list);
   }
 
   /* one follow-up, as a card */
   function cardHtml(item) {
     var emp = employeeById(item.employeeId);
-    var ch = channelInfo(item.channel);
+    var kind = typeInfo(item.type);
     var isDone = item.status === 'completed';
     return '' +
       '<article class="fu prio-bar-' + item.priority + (isDone ? ' is-done' : '') + '" data-open="' + item.id + '" tabindex="0">' +
@@ -189,13 +192,16 @@
         '<p class="fu-desc">' + esc(item.description) + '</p>' +
         '<div class="fu-meta">' +
           '<span class="chip">' + Icons.avatar(emp, 20) + esc(emp.name) + '</span>' +
-          '<span class="chip">' + Icons.svg(ch.icon, 14) + esc(ch.label) + '</span>' +
+          '<span class="chip">' + Icons.svg(kind.icon, 14) + esc(kind.label) + '</span>' +
           dueChip(item) +
           priorityPill(item.priority) +
         '</div>' +
         '<div class="fu-foot">' +
           '<span class="fu-client">' + esc(item.client.name) + '</span>' +
           '<span class="fu-actions">' +
+            (item.link
+              ? '<button type="button" class="icon-btn" data-do="open-link" data-id="' + item.id + '" title="Open the related link">' + Icons.svg('external-link', 16) + '</button>'
+              : '') +
             (isDone
               ? '<button type="button" class="icon-btn" data-do="reopen" data-id="' + item.id + '" title="Move back to today">' + Icons.svg('rotate-ccw', 16) + '</button>'
               : '<button type="button" class="icon-btn is-good" data-do="done" data-id="' + item.id + '" title="Mark as done">' + Icons.svg('check', 16) + '</button>') +
@@ -223,6 +229,11 @@
       prioOptions += '<option value="' + PRIORITIES[j].key + '"' +
         (state.priority === PRIORITIES[j].key ? ' selected' : '') + '>' + esc(PRIORITIES[j].label) + '</option>';
     }
+    var statusOptions = '<option value="all">Any status</option>';
+    for (var s = 0; s < STATUSES.length; s++) {
+      statusOptions += '<option value="' + STATUSES[s].key + '"' +
+        (state.status === STATUSES[s].key ? ' selected' : '') + '>' + esc(STATUSES[s].label) + '</option>';
+    }
     var sortOptions = '';
     var sorts = [['due', 'Due date'], ['priority', 'Priority'], ['client', 'Client'], ['newest', 'Newest']];
     for (var k = 0; k < sorts.length; k++) {
@@ -236,6 +247,8 @@
           '<select id="empFilter">' + empOptions + '</select></label>' +
         '<label class="pick">' + Icons.svg('flag', 15) +
           '<select id="prioFilter">' + prioOptions + '</select></label>' +
+        '<label class="pick">' + Icons.svg('circle', 15) +
+          '<select id="statusFilter">' + statusOptions + '</select></label>' +
         '<label class="pick">' + Icons.svg('filter', 15) +
           '<select id="sortPick">' + sortOptions + '</select></label>' +
       '</div>' +
@@ -244,12 +257,12 @@
 
   function listViewHtml() {
     var list = visible();
-    var anyFilters = state.search || state.employeeId !== 'all' || state.priority !== 'all';
+    var anyFilters = state.search || state.employeeId !== 'all' || state.priority !== 'all' || state.status !== 'all';
     if (!list.length) {
       var v = viewInfo(state.view);
       if (anyFilters) {
         return toolbarHtml(0) + emptyHtml('search', 'Nothing matches those filters',
-          'Try another word, or set the filters back to everyone and any priority.');
+          'Try another word, or set the filters back to everyone, any priority and any status.');
       }
       var lines = {
         today: ['A clear day', 'Nothing is promised for today. Add a follow-up if something comes up.'],
@@ -444,22 +457,39 @@
 
   function drawerHtml(item) {
     var emp = employeeById(item.employeeId);
-    var ch = channelInfo(item.channel);
+    var kind = typeInfo(item.type);
     var isDone = item.status === 'completed';
+    var url = safeUrl(item.link);
     var rows = [
-      ['briefcase', 'Assigned to', emp.name + ' · ' + emp.role],
-      ['calendar', 'Deadline', longDate(item.due) + ' at ' + esc(item.time || '—')],
-      ['flag', 'Priority', priorityInfo(item.priority).label],
-      ['circle', 'Status', statusInfo(item.status).label],
-      [ch.icon, 'How', ch.label],
-      ['hash', 'Reference', item.ref],
-      ['clock', 'Added', stamp(item.createdAt)]
+      ['briefcase', 'Assigned to', esc(emp.name) + ' · ' + esc(emp.role)],
+      ['calendar', 'Reminder', esc(longDate(item.due)) + ' at ' + esc(item.time || '—')],
+      ['flag', 'Priority', esc(priorityInfo(item.priority).label)],
+      ['circle', 'Status', esc(statusInfo(item.status).label)],
+      [kind.icon, 'Follow-up type', esc(kind.label)],
+      ['hash', 'Reference', esc(item.ref)]
     ];
+    if (item.ticketId) { rows.push(['ticket', 'Ticket ID', esc(item.ticketId)]); }
+    if (item.asanaId) { rows.push(['clipboard', 'Asana ID', esc(item.asanaId)]); }
+    rows.push(['clock', 'Added', esc(stamp(item.createdAt))]);
     var facts = '';
     for (var i = 0; i < rows.length; i++) {
       facts += '<div class="fact"><span class="fact-key">' + Icons.svg(rows[i][0], 14) + esc(rows[i][1]) +
         '</span><span class="fact-value">' + rows[i][2] + '</span></div>';
     }
+    var linkBox = '';
+    if (url) {
+      linkBox = '<div class="link-box">' +
+        '<span class="link-icon">' + Icons.svg('link', 18) + '</span>' +
+        '<span class="link-text"><span class="link-label">Related link</span>' +
+        '<a class="link-url" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(shortLink(url)) + Icons.svg('external-link', 13) + '</a></span>' +
+        '<button type="button" class="btn btn-quiet btn-sm" data-do="open-link" data-id="' + item.id + '">Open' +
+        Icons.svg('arrow-right', 15) + '</button>' +
+      '</div>';
+    }
+    var notesBox = item.notes
+      ? '<h3 class="drawer-h3">Notes</h3><p class="drawer-notes">' + esc(item.notes) + '</p>'
+      : '';
     var steps = '';
     var acts = (item.activity || []).slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
     for (var j = 0; j < acts.length; j++) {
@@ -483,7 +513,9 @@
         '</div>' +
         '<p class="drawer-desc">' + esc(item.description) + '</p>' +
         '<div class="drawer-tags">' + statusPill(item.status) + priorityPill(item.priority) + dueChip(item) + '</div>' +
+        linkBox +
         '<div class="facts">' + facts + '</div>' +
+        notesBox +
         '<h3 class="drawer-h3">History</h3>' +
         '<ul class="steps">' + steps + '</ul>' +
       '</div>' +
@@ -523,8 +555,9 @@
 
   /* ---------- 4b. the form ---------- */
 
+  /* the people you can give a follow-up to. "Unassigned" is first. */
   function optionList(list, chosen) {
-    var html = '';
+    var html = '<option value=""' + (chosen ? '' : ' selected') + '>' + esc(NOBODY.name) + ' — ' + esc(NOBODY.role) + '</option>';
     for (var i = 0; i < list.length; i++) {
       html += '<option value="' + list[i].id + '"' + (list[i].id === chosen ? ' selected' : '') + '>' +
         esc(list[i].name) + ' — ' + esc(list[i].role) + '</option>';
@@ -532,12 +565,12 @@
     return html;
   }
 
-  function channelPicks(chosen) {
+  function typePicks(chosen) {
     var html = '';
-    for (var i = 0; i < CHANNELS.length; i++) {
-      var c = CHANNELS[i];
-      html += '<input type="radio" name="channel" id="ch-' + c.key + '" value="' + c.key + '"' +
-        (c.key === chosen ? ' checked' : '') + '><label for="ch-' + c.key + '">' + Icons.svg(c.icon, 15) + esc(c.label) + '</label>';
+    for (var i = 0; i < TYPES.length; i++) {
+      var t = TYPES[i];
+      html += '<input type="radio" name="type" id="ty-' + t.key + '" value="' + t.key + '"' +
+        (t.key === chosen ? ' checked' : '') + '><label for="ty-' + t.key + '">' + Icons.svg(t.icon, 15) + esc(t.label) + '</label>';
     }
     return html;
   }
@@ -559,41 +592,62 @@
     var isNew = !item;
     var blank = {
       client: { name: '', company: '', email: '', phone: '' },
-      title: '', description: '', employeeId: EMPLOYEES[0].id,
-      due: todayKey(), time: '09:00', priority: 'medium', status: 'pending', channel: 'call'
+      title: '', description: '', employeeId: '',
+      due: todayKey(), time: '09:00', priority: 'medium', status: 'pending', type: 'call',
+      ticketId: '', asanaId: '', link: '', notes: ''
     };
     var f = item || blank;
 
-    $('formTitle').textContent = isNew ? 'New follow-up' : 'Edit ' + f.ref;
+    $('formTitle').textContent = isNew ? 'New follow-up' : 'Edit follow-up · ' + f.ref;
     $('formSub').textContent = isNew
       ? 'Write down who to contact, about what, and by when.'
       : 'Change anything and save.';
+
     $('formBody').innerHTML = '' +
+      '<h3 class="form-section">' + Icons.svg('users', 15) + 'Client details</h3>' +
       '<div class="form-grid">' +
-        '<label class="field"><span>Client name *</span>' +
+        '<label class="field"><span>Client name <b class="req">*</b></span>' +
           '<input id="f-name" type="text" value="' + esc(f.client.name) + '" placeholder="e.g. Hannah Wells" autocomplete="off"></label>' +
-        '<label class="field"><span>Company</span>' +
+        '<label class="field"><span>Company <b class="req">*</b></span>' +
           '<input id="f-company" type="text" value="' + esc(f.client.company) + '" placeholder="e.g. Northwind Traders" autocomplete="off"></label>' +
         '<label class="field"><span>Email</span>' +
           '<input id="f-email" type="email" value="' + esc(f.client.email) + '" placeholder="name@example.com" autocomplete="off"></label>' +
         '<label class="field"><span>Phone</span>' +
           '<input id="f-phone" type="text" value="' + esc(f.client.phone) + '" placeholder="+1 555 0100" autocomplete="off"></label>' +
       '</div>' +
-      '<label class="field"><span>What is this follow-up about? *</span>' +
+
+      '<h3 class="form-section">' + Icons.svg('clipboard', 15) + 'The follow-up</h3>' +
+      '<div class="field"><span>Follow-up type <b class="req">*</b></span><div class="seg">' + typePicks(f.type) + '</div></div>' +
+      '<label class="field"><span>What is this follow-up about? <b class="req">*</b></span>' +
         '<input id="f-title" type="text" value="' + esc(f.title) + '" placeholder="e.g. Send the updated proposal" autocomplete="off"></label>' +
-      '<label class="field"><span>Notes</span>' +
+      '<label class="field"><span>Description <b class="req">*</b></span>' +
         '<textarea id="f-desc" rows="3" placeholder="What was said, what they asked for, what to bring.">' + esc(f.description) + '</textarea></label>' +
-      '<label class="field"><span>Assigned to</span>' +
-        '<select id="f-employee">' + optionList(EMPLOYEES, f.employeeId) + '</select></label>' +
+
+      '<h3 class="form-section">' + Icons.svg('calendar', 15) + 'When</h3>' +
       '<div class="form-grid">' +
-        '<label class="field"><span>Deadline</span>' +
+        '<label class="field"><span>Reminder date <b class="req">*</b></span>' +
           '<input id="f-due" type="date" value="' + esc(f.due) + '"></label>' +
-        '<label class="field"><span>Time</span>' +
+        '<label class="field"><span>Time <b class="req">*</b></span>' +
           '<input id="f-time" type="time" value="' + esc(f.time) + '"></label>' +
       '</div>' +
-      '<div class="field"><span>Priority</span><div class="seg">' + radioPicks('priority', PRIORITIES, f.priority, 'pr-') + '</div></div>' +
-      '<div class="field"><span>Status</span><div class="seg">' + radioPicks('status', STATUSES, f.status, 'st-') + '</div></div>' +
-      '<div class="field"><span>How will you reach them?</span><div class="seg">' + channelPicks(f.channel) + '</div></div>' +
+      '<div class="field"><span>Priority <b class="req">*</b></span><div class="seg">' +
+        radioPicks('priority', PRIORITIES, f.priority, 'pr-') + '</div></div>' +
+      '<div class="field"><span>Status <b class="req">*</b></span><div class="seg">' +
+        radioPicks('status', STATUSES, f.status, 'st-') + '</div></div>' +
+      '<label class="field"><span>Assigned team member</span>' +
+        '<select id="f-employee">' + optionList(EMPLOYEES, f.employeeId) + '</select></label>' +
+
+      '<h3 class="form-section">' + Icons.svg('link', 15) + 'Extra details <em>(all optional)</em></h3>' +
+      '<div class="form-grid">' +
+        '<label class="field"><span>Ticket ID</span>' +
+          '<input id="f-ticket" type="text" value="' + esc(f.ticketId) + '" placeholder="e.g. TCK-4820" autocomplete="off"></label>' +
+        '<label class="field"><span>Asana ID</span>' +
+          '<input id="f-asana" type="text" value="' + esc(f.asanaId) + '" placeholder="e.g. ASN-1200" autocomplete="off"></label>' +
+      '</div>' +
+      '<label class="field"><span>Related link</span>' +
+        '<input id="f-link" type="text" value="' + esc(f.link) + '" placeholder="portal.example.com/thread/1040" autocomplete="off"></label>' +
+      '<label class="field"><span>Notes</span>' +
+        '<textarea id="f-notes" rows="2" placeholder="Anything else the team should know.">' + esc(f.notes) + '</textarea></label>' +
       '<p class="form-error" id="formError" hidden></p>';
 
     $('modalWrap').hidden = false;
@@ -617,30 +671,52 @@
   }
 
   function saveForm() {
-    var name = $('f-name').value.trim();
-    var title = $('f-title').value.trim();
-    var due = $('f-due').value || todayKey();
     var error = $('formError');
-    if (!name || !title) {
-      error.textContent = 'Please write the client name and what the follow-up is about.';
+    var name = $('f-name').value.trim();
+    var company = $('f-company').value.trim();
+    var title = $('f-title').value.trim();
+    var description = $('f-desc').value.trim();
+    var due = $('f-due').value;
+    var time = $('f-time').value;
+
+    /* everything marked with a * must be filled in */
+    var missing = [];
+    if (!name) { missing.push('the client name'); }
+    if (!company) { missing.push('the company'); }
+    if (!title) { missing.push('what the follow-up is about'); }
+    if (!description) { missing.push('the description'); }
+    if (!due) { missing.push('the reminder date'); }
+    if (!time) { missing.push('the time'); }
+    if (!pickedRadio('type')) { missing.push('the follow-up type'); }
+    if (missing.length) {
+      error.textContent = 'Please fill in ' + missing.join(', ') + '.';
       error.hidden = false;
+      var first = !name ? 'f-name' : (!company ? 'f-company' : (!title ? 'f-title' : (!description ? 'f-desc' : (!due ? 'f-due' : 'f-time'))));
+      var node = $(first);
+      if (node) { node.focus(); node.scrollIntoView({ block: 'center' }); }
       return;
     }
+    error.hidden = true;
+
     var fields = {
       client: {
         name: name,
-        company: $('f-company').value.trim() || 'No company yet',
+        company: company,
         email: $('f-email').value.trim(),
         phone: $('f-phone').value.trim()
       },
       title: title,
-      description: $('f-desc').value.trim() || 'No notes yet.',
+      description: description,
       employeeId: $('f-employee').value,
       due: due,
-      time: $('f-time').value || '09:00',
+      time: time,
       priority: pickedRadio('priority'),
       status: pickedRadio('status'),
-      channel: pickedRadio('channel')
+      type: pickedRadio('type'),
+      ticketId: $('f-ticket').value.trim(),
+      asanaId: $('f-asana').value.trim(),
+      link: safeUrl($('f-link').value),
+      notes: $('f-notes').value.trim()
     };
 
     if (state.editingId) {
@@ -669,7 +745,11 @@
         time: fields.time,
         priority: fields.priority,
         status: fields.status,
-        channel: fields.channel,
+        type: fields.type,
+        ticketId: fields.ticketId,
+        asanaId: fields.asanaId,
+        link: fields.link,
+        notes: fields.notes,
         createdAt: new Date().toISOString(),
         completedAt: fields.status === 'completed' ? new Date().toISOString() : '',
         activity: [{ at: new Date().toISOString(), text: 'Follow-up created and given to ' + employeeById(fields.employeeId).name }]
@@ -710,6 +790,15 @@
     Store.save(state.items);
     toast(item.ref + ' is open again');
     afterChange(id);
+  }
+
+  /* open the related link in a new tab. Only http and https links work. */
+  function openLink(id) {
+    var item = findItem(id);
+    if (!item) { return; }
+    var url = safeUrl(item.link);
+    if (!url) { toast('This follow-up has no related link'); return; }
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 
   function removeItem(id) {
@@ -825,6 +914,7 @@
         if (what === 'reopen') { reopen(id); }
         if (what === 'edit') { openForm(id); }
         if (what === 'delete') { removeItem(id); }
+        if (what === 'open-link') { openLink(id); }
         return;
       }
 
@@ -836,6 +926,7 @@
       var node = event.target;
       if (node.id === 'empFilter') { state.employeeId = node.value; renderContent(); }
       if (node.id === 'prioFilter') { state.priority = node.value; renderContent(); }
+      if (node.id === 'statusFilter') { state.status = node.value; renderContent(); }
       if (node.id === 'sortPick') { state.sort = node.value; renderContent(); }
     });
 
@@ -856,6 +947,7 @@
       if (what === 'reopen') { reopen(id); }
       if (what === 'edit') { closeDrawer(); openForm(id); }
       if (what === 'delete') { removeItem(id); }
+      if (what === 'open-link') { openLink(id); }
     });
 
     /* the form */

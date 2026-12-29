@@ -116,12 +116,20 @@ var STATUSES = [
   { key: 'completed', label: 'Done', icon: 'check-circle' }
 ];
 
-var CHANNELS = [
+/* the kind of follow-up it is */
+var TYPES = [
   { key: 'call', label: 'Call', icon: 'phone' },
   { key: 'email', label: 'Email', icon: 'mail' },
   { key: 'meeting', label: 'Meeting', icon: 'video' },
-  { key: 'message', label: 'Message', icon: 'message' }
+  { key: 'message', label: 'Message', icon: 'message' },
+  { key: 'demo', label: 'Demo', icon: 'target' },
+  { key: 'support', label: 'Support', icon: 'life-buoy' },
+  { key: 'renewal', label: 'Renewal', icon: 'refresh' },
+  { key: 'payment', label: 'Payment', icon: 'credit-card' }
 ];
+
+/* the person who is not chosen yet */
+var NOBODY = { id: '', name: 'Unassigned', role: 'Anyone can pick it up', initials: '—', tone: 'slate' };
 
 function priorityInfo(key) {
   for (var i = 0; i < PRIORITIES.length; i++) { if (PRIORITIES[i].key === key) { return PRIORITIES[i]; } }
@@ -131,9 +139,22 @@ function statusInfo(key) {
   for (var i = 0; i < STATUSES.length; i++) { if (STATUSES[i].key === key) { return STATUSES[i]; } }
   return STATUSES[0];
 }
-function channelInfo(key) {
-  for (var i = 0; i < CHANNELS.length; i++) { if (CHANNELS[i].key === key) { return CHANNELS[i]; } }
-  return CHANNELS[0];
+function typeInfo(key) {
+  for (var i = 0; i < TYPES.length; i++) { if (TYPES[i].key === key) { return TYPES[i]; } }
+  return TYPES[0];
+}
+
+/* only http and https links are ever opened, so a link can never do anything else */
+function safeUrl(value) {
+  var text = String(value || '').trim();
+  if (!text) { return ''; }
+  if (/^https?:\/\//i.test(text)) { return text; }
+  return 'https://' + text.replace(/^\/+/, '');
+}
+
+/* a short version of a link, for showing on the page */
+function shortLink(url) {
+  return String(url || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
 }
 
 /* ---------- 3. the sample follow-ups ----------
@@ -142,110 +163,113 @@ function channelInfo(key) {
 
 var SEED = [
   /* --- overdue --- */
-  { dueIn: -6, time: '09:30', employeeId: 'emp_1', priority: 'high', status: 'pending', channel: 'call',
+  { dueIn: -6, time: '09:30', employeeId: 'emp_1', priority: 'high', status: 'pending', type: 'call',
     client: { name: 'Hannah Wells', company: 'Northwind Traders', email: 'hannah@example.com', phone: '+1 555 0142' },
     title: 'Send the updated proposal',
-    description: 'Hannah asked for the new prices with the two extra seats. Send the PDF and ask if the start date still works.' },
-  { dueIn: -4, time: '14:00', employeeId: 'emp_3', priority: 'high', status: 'in-progress', channel: 'email',
+    description: 'Hannah asked for the new prices with the two extra seats. Send the PDF and ask if the start date still works.',
+    notes: 'She is away until Wednesday, so call after 11:00.' },
+  { dueIn: -4, time: '14:00', employeeId: 'emp_3', priority: 'high', status: 'in-progress', type: 'email',
     client: { name: 'Omar Haddad', company: 'Harborline Logistics', email: 'omar@example.com', phone: '+1 555 0118' },
     title: 'Chase the missing documents',
     description: 'Two delivery notes are still missing from last month. Without them the invoice cannot go out.' },
-  { dueIn: -2, time: '11:15', employeeId: 'emp_2', priority: 'medium', status: 'pending', channel: 'call',
+  { dueIn: -2, time: '11:15', employeeId: 'emp_2', priority: 'medium', status: 'pending', type: 'call',
     client: { name: 'Grace Lin', company: 'Bluepeak Studios', email: 'grace@example.com', phone: '+1 555 0173' },
     title: 'Follow up on the trial',
     description: 'The two week trial ended on Friday. Ask what they liked and what stopped them.' },
-  { dueIn: -1, time: '16:45', employeeId: 'emp_5', priority: 'low', status: 'pending', channel: 'message',
+  { dueIn: -1, time: '16:45', employeeId: 'emp_5', priority: 'low', status: 'pending', type: 'message',
     client: { name: 'Peter Novak', company: 'Verdant Foods', email: 'peter@example.com', phone: '+1 555 0166' },
     title: 'Thank them for the referral',
     description: 'Peter sent two new leads our way. A short thank you keeps the relationship warm.' },
 
   /* --- today --- */
-  { dueIn: 0, time: '09:00', employeeId: 'emp_2', priority: 'high', status: 'pending', channel: 'meeting',
+  { dueIn: 0, time: '09:00', employeeId: 'emp_2', priority: 'high', status: 'pending', type: 'meeting',
     client: { name: 'Sofia Marino', company: 'Kite & Co.', email: 'sofia@example.com', phone: '+1 555 0121' },
     title: 'Confirm the demo time',
-    description: 'Sofia wants the demo before her team meeting. Lock the time and send the invite.' },
-  { dueIn: 0, time: '10:30', employeeId: 'emp_1', priority: 'medium', status: 'in-progress', channel: 'call',
+    description: 'Sofia wants the demo before her team meeting. Lock the time and send the invite.',
+    notes: 'Use the new demo workspace, not the old one.' },
+  { dueIn: 0, time: '10:30', employeeId: 'emp_1', priority: 'medium', status: 'in-progress', type: 'call',
     client: { name: 'Jonas Weber', company: 'Lumen Dental', email: 'jonas@example.com', phone: '+1 555 0190' },
     title: 'Plan the quarterly review',
     description: 'Agree a date for the review and ask which numbers matter most to the practice.' },
-  { dueIn: 0, time: '13:00', employeeId: 'emp_4', priority: 'medium', status: 'pending', channel: 'email',
+  { dueIn: 0, time: '13:00', employeeId: 'emp_4', priority: 'medium', status: 'pending', type: 'email',
     client: { name: 'Aisha Bello', company: 'Ardent Fitness', email: 'aisha@example.com', phone: '+1 555 0134' },
     title: 'Send the onboarding checklist',
     description: 'New team of five starts next week. They need the checklist and the login details.' },
-  { dueIn: 0, time: '15:15', employeeId: 'emp_6', priority: 'high', status: 'pending', channel: 'call',
+  { dueIn: 0, time: '15:15', employeeId: 'emp_6', priority: 'high', status: 'pending', type: 'call',
     client: { name: 'Ravi Menon', company: 'Solstice Travel', email: 'ravi@example.com', phone: '+1 555 0157' },
     title: 'Send the contract for signature',
     description: 'The contract is ready. Walk Ravi through the two changed clauses before he signs.' },
-  { dueIn: 0, time: '17:00', employeeId: 'emp_3', priority: 'low', status: 'pending', channel: 'message',
+  { dueIn: 0, time: '17:00', employeeId: 'emp_3', priority: 'low', status: 'pending', type: 'message',
     client: { name: 'Clara Dubois', company: 'Brightfield School', email: 'clara@example.com', phone: '+1 555 0108' },
     title: 'Follow up on the support ticket',
     description: 'The login problem should be fixed. Check that it works for the whole office.' },
 
   /* --- upcoming --- */
-  { dueIn: 1, time: '10:00', employeeId: 'emp_1', priority: 'high', status: 'pending', channel: 'meeting',
+  { dueIn: 1, time: '10:00', employeeId: 'emp_1', priority: 'high', status: 'pending', type: 'meeting',
     client: { name: 'Nate Brooks', company: 'Copperfield Legal', email: 'nate@example.com', phone: '+1 555 0112' },
     title: 'Introduce the new account manager',
-    description: 'Nate will work with Lena from next month. A short call makes the handover easy.' },
-  { dueIn: 2, time: '09:45', employeeId: 'emp_5', priority: 'medium', status: 'pending', channel: 'email',
+    description: 'Nate will work with Lena from next month. A short call makes the handover easy.',
+    notes: 'Send the intro email first, then book the call.' },
+  { dueIn: 2, time: '09:45', employeeId: 'emp_5', priority: 'medium', status: 'pending', type: 'email',
     client: { name: 'Hannah Wells', company: 'Northwind Traders', email: 'hannah@example.com', phone: '+1 555 0142' },
     title: 'Share the case study',
     description: 'Send the story of a shop like theirs and point out the three numbers that improved.' },
-  { dueIn: 3, time: '14:30', employeeId: 'emp_2', priority: 'high', status: 'pending', channel: 'call',
+  { dueIn: 3, time: '14:30', employeeId: 'emp_2', priority: 'high', status: 'pending', type: 'call',
     client: { name: 'Grace Lin', company: 'Bluepeak Studios', email: 'grace@example.com', phone: '+1 555 0173' },
     title: 'Offer the upgrade',
     description: 'Their team grew to twelve. The larger plan costs less per person — show them the maths.' },
-  { dueIn: 4, time: '11:00', employeeId: 'emp_4', priority: 'low', status: 'pending', channel: 'meeting',
+  { dueIn: 4, time: '11:00', employeeId: 'emp_4', priority: 'low', status: 'pending', type: 'meeting',
     client: { name: 'Aisha Bello', company: 'Ardent Fitness', email: 'aisha@example.com', phone: '+1 555 0134' },
     title: 'Book the training session',
     description: 'Two hours for the new team. Ask which weekday suits the gym best.' },
-  { dueIn: 5, time: '16:00', employeeId: 'emp_3', priority: 'medium', status: 'pending', channel: 'email',
+  { dueIn: 5, time: '16:00', employeeId: 'emp_3', priority: 'medium', status: 'pending', type: 'email',
     client: { name: 'Omar Haddad', company: 'Harborline Logistics', email: 'omar@example.com', phone: '+1 555 0118' },
     title: 'Send the monthly report',
     description: 'Add the late delivery figures and a short note about what we changed.' },
-  { dueIn: 6, time: '09:15', employeeId: 'emp_6', priority: 'low', status: 'pending', channel: 'message',
+  { dueIn: 6, time: '09:15', employeeId: 'emp_6', priority: 'low', status: 'pending', type: 'message',
     client: { name: 'Sofia Marino', company: 'Kite & Co.', email: 'sofia@example.com', phone: '+1 555 0121' },
     title: 'Ask for feedback on the demo',
     description: 'A short message with two questions. Keep it easy to answer from a phone.' },
-  { dueIn: 8, time: '13:30', employeeId: 'emp_1', priority: 'medium', status: 'pending', channel: 'call',
+  { dueIn: 8, time: '13:30', employeeId: 'emp_1', priority: 'medium', status: 'pending', type: 'call',
     client: { name: 'Peter Novak', company: 'Verdant Foods', email: 'peter@example.com', phone: '+1 555 0166' },
     title: 'Ask about the second location',
     description: 'The new shop opens in spring. Find out if they want the same setup there.' },
-  { dueIn: 10, time: '10:45', employeeId: 'emp_5', priority: 'low', status: 'pending', channel: 'email',
+  { dueIn: 10, time: '10:45', employeeId: 'emp_5', priority: 'low', status: 'pending', type: 'email',
     client: { name: 'Jonas Weber', company: 'Lumen Dental', email: 'jonas@example.com', phone: '+1 555 0190' },
     title: 'Share the pricing sheet',
     description: 'Send the current sheet before their budget meeting next month.' },
-  { dueIn: 12, time: '15:00', employeeId: 'emp_2', priority: 'medium', status: 'pending', channel: 'meeting',
+  { dueIn: 12, time: '15:00', employeeId: 'emp_2', priority: 'medium', status: 'pending', type: 'meeting',
     client: { name: 'Ravi Menon', company: 'Solstice Travel', email: 'ravi@example.com', phone: '+1 555 0157' },
     title: 'Schedule the kickoff call',
     description: 'Bring the whole team in and agree who does what in the first month.' },
 
   /* --- done --- */
-  { dueIn: -9, time: '10:00', employeeId: 'emp_4', priority: 'high', status: 'completed', channel: 'call',
+  { dueIn: -9, time: '10:00', employeeId: 'emp_4', priority: 'high', status: 'completed', type: 'call',
     client: { name: 'Clara Dubois', company: 'Brightfield School', email: 'clara@example.com', phone: '+1 555 0108' },
     title: 'Check in after onboarding',
     description: 'First week done. Ask what felt easy and what felt hard.',
     completedDaysAgo: -9 },
-  { dueIn: -7, time: '11:30', employeeId: 'emp_3', priority: 'medium', status: 'completed', channel: 'email',
+  { dueIn: -7, time: '11:30', employeeId: 'emp_3', priority: 'medium', status: 'completed', type: 'email',
     client: { name: 'Nate Brooks', company: 'Copperfield Legal', email: 'nate@example.com', phone: '+1 555 0112' },
     title: 'Follow up on the invoice',
     description: 'The invoice was paid. Say thank you and confirm the next one.',
     completedDaysAgo: -6 },
-  { dueIn: -5, time: '14:15', employeeId: 'emp_2', priority: 'low', status: 'completed', channel: 'message',
+  { dueIn: -5, time: '14:15', employeeId: 'emp_2', priority: 'low', status: 'completed', type: 'message',
     client: { name: 'Grace Lin', company: 'Bluepeak Studios', email: 'grace@example.com', phone: '+1 555 0173' },
     title: 'Send the case study',
     description: 'Sent the studio story with the before and after numbers.',
     completedDaysAgo: -5 },
-  { dueIn: -3, time: '09:00', employeeId: 'emp_1', priority: 'high', status: 'completed', channel: 'meeting',
+  { dueIn: -3, time: '09:00', employeeId: 'emp_1', priority: 'high', status: 'completed', type: 'meeting',
     client: { name: 'Sofia Marino', company: 'Kite & Co.', email: 'sofia@example.com', phone: '+1 555 0121' },
     title: 'Confirm the demo time',
     description: 'Time agreed for Thursday at ten. Invite sent to her whole team.',
     completedDaysAgo: -3 },
-  { dueIn: -2, time: '16:30', employeeId: 'emp_5', priority: 'medium', status: 'completed', channel: 'call',
+  { dueIn: -2, time: '16:30', employeeId: 'emp_5', priority: 'medium', status: 'completed', type: 'call',
     client: { name: 'Hannah Wells', company: 'Northwind Traders', email: 'hannah@example.com', phone: '+1 555 0142' },
     title: 'Call about the renewal',
     description: 'She wants to renew for another year. Paperwork starts next week.',
     completedDaysAgo: -2 },
-  { dueIn: -1, time: '12:00', employeeId: 'emp_6', priority: 'low', status: 'completed', channel: 'email',
+  { dueIn: -1, time: '12:00', employeeId: 'emp_6', priority: 'low', status: 'completed', type: 'email',
     client: { name: 'Peter Novak', company: 'Verdant Foods', email: 'peter@example.com', phone: '+1 555 0166' },
     title: 'Send the onboarding checklist',
     description: 'Checklist sent. Peter replied to say it was clear.',
@@ -272,12 +296,17 @@ function seedItems() {
       client: s.client,
       title: s.title,
       description: s.description,
+      /* the extra details. Not every follow-up has them, on purpose. */
+      ticketId: (i % 3 !== 2) ? 'TCK-' + (4820 + (i * 7)) : '',
+      asanaId: (i % 4 !== 3) ? 'ASN-' + (1200 + (i * 13)) : '',
+      link: (i % 3 !== 1) ? 'https://portal.example.com/thread/' + (1040 + i) : '',
+      notes: s.notes || '',
       employeeId: s.employeeId,
       due: due,
       time: s.time,
       priority: s.priority,
       status: s.status,
-      channel: s.channel,
+      type: s.type,
       createdAt: createdAt,
       completedAt: s.status === 'completed' ? offsetKey(s.completedDaysAgo) + 'T' + s.time + ':00.000Z' : '',
       activity: [{ at: createdAt, text: 'Follow-up created and given to ' + employeeById(s.employeeId).name }]
@@ -290,6 +319,20 @@ function seedItems() {
   return items;
 }
 
+/* a follow-up saved by an older version of the app may miss the new
+   details. Fill them in, so nothing is ever lost. */
+function upgrade(item) {
+  if (!item.type) { item.type = item.channel || 'call'; }
+  delete item.channel;
+  if (typeof item.ticketId !== 'string') { item.ticketId = ''; }
+  if (typeof item.asanaId !== 'string') { item.asanaId = ''; }
+  if (typeof item.link !== 'string') { item.link = ''; }
+  if (typeof item.notes !== 'string') { item.notes = ''; }
+  if (!item.client) { item.client = { name: '', company: '', email: '', phone: '' }; }
+  if (!item.activity) { item.activity = []; }
+  return item;
+}
+
 var Store = {
   all: function () {
     var raw = null;
@@ -297,7 +340,10 @@ var Store = {
     if (raw) {
       try {
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.length) { return parsed; }
+        if (parsed && parsed.length) {
+          for (var i = 0; i < parsed.length; i++) { upgrade(parsed[i]); }
+          return parsed;
+        }
       } catch (e) { /* start again below */ }
     }
     var fresh = seedItems();
@@ -361,6 +407,20 @@ function priorityRank(key) {
   return key === 'high' ? 0 : (key === 'medium' ? 1 : 2);
 }
 
+/* one row of the "who is carrying what" list */
+function workloadRow(person, items) {
+  var mine = items.filter(function (i) { return (i.employeeId || '') === person.id; });
+  var open = mine.filter(isOpen);
+  return {
+    employee: person,
+    open: open.length,
+    overdue: Buckets.overdue(mine).length,
+    today: Buckets.today(mine).length,
+    done: mine.length - open.length,
+    total: mine.length
+  };
+}
+
 var Stats = {
   counts: function (items) {
     return {
@@ -390,17 +450,10 @@ var Stats = {
   /* open work per person, busiest first */
   workload: function (items) {
     var rows = EMPLOYEES.map(function (emp) {
-      var mine = items.filter(function (i) { return i.employeeId === emp.id; });
-      var open = mine.filter(isOpen);
-      return {
-        employee: emp,
-        open: open.length,
-        overdue: Buckets.overdue(mine).length,
-        today: Buckets.today(mine).length,
-        done: mine.length - open.length,
-        total: mine.length
-      };
+      return workloadRow(emp, items);
     });
+    var loose = items.filter(function (i) { return !i.employeeId; });
+    if (loose.length) { rows.push(workloadRow(NOBODY, items)); }
     rows.sort(function (a, b) { return b.open - a.open || b.overdue - a.overdue; });
     return rows;
   },

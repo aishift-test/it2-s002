@@ -741,6 +741,54 @@ a:hover { text-decoration: underline; }
 .fact-value { text-align: right; font-weight: 550; }
 
 .drawer-h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 22px 0 10px; }
+.drawer-notes {
+  font-size: 13px;
+  color: #334155;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  white-space: pre-wrap;
+}
+
+/* the related link, in the drawer */
+.link-box {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 16px;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  border: 1px solid #dbe7ff;
+}
+.link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--primary);
+  flex: 0 0 auto;
+}
+.link-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.link-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.link-url {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link-url:hover { text-decoration: underline; }
+.link-box .btn { flex: 0 0 auto; }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .step { display: flex; gap: 11px; padding-bottom: 14px; position: relative; }
 .step::before {
@@ -823,6 +871,27 @@ a:hover { text-decoration: underline; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .field > span { font-size: 12.5px; font-weight: 600; color: #475569; }
+.field > span em { font-style: normal; font-weight: 500; color: var(--muted-2); }
+
+/* a heading between the parts of the form */
+.form-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--primary);
+  margin: 6px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-2);
+}
+.form-section:first-child { margin-top: 0; }
+.form-section em { font-style: normal; text-transform: none; letter-spacing: 0; color: var(--muted-2); font-weight: 500; }
+.form-section + .field, .form-section + .form-grid { margin-top: 0; }
+
+/* the star that means "you must fill this in" */
+.req { color: var(--bad); font-weight: 700; }
 .field input, .field select, .field textarea {
   width: 100%;
   padding: 11px 13px;
@@ -862,15 +931,26 @@ a:hover { text-decoration: underline; }
 }
 .seg input:focus-visible + label { outline: 2px solid var(--primary); outline-offset: 2px; }
 
+/* the "please fill this in" line. It stays at the top of the form
+   while the form scrolls, so it is never missed. */
 .form-error {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 11px 13px;
   border-radius: var(--radius-sm);
-  background: var(--bad-soft);
+  background: #fdf1f1;
   border: 1px solid #f6d5d5;
   color: var(--bad);
   font-size: 13px;
-  margin-bottom: 4px;
+  font-weight: 550;
+  margin-bottom: 16px;
 }
+.form-error[hidden] { display: none; }
+.form-error .icon { flex: 0 0 auto; }
 
 .toasts {
   position: fixed;
