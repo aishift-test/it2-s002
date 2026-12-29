@@ -416,9 +416,9 @@
           '<span class="team-fig is-good"><strong>' + r.done + '</strong><span>Done</span></span>' +
         '</div>' +
         (next
-          ? '<p class="team-next">' + Icons.svg('arrow-right', 15) + 'Next: <strong>' + esc(next.title) +
-            '</strong> for ' + esc(next.client.company) + ' · ' + esc(dueLine(next).text) + '</p>'
-          : '<p class="team-next">' + Icons.svg('sparkles', 15) + 'No open follow-ups.</p>') +
+          ? '<p class="team-next">' + Icons.svg('arrow-right', 15) + '<span>Next: <strong>' + esc(next.title) +
+            '</strong> for ' + esc(next.client.company) + ' · ' + esc(dueLine(next).text) + '</span></p>'
+          : '<p class="team-next">' + Icons.svg('sparkles', 15) + '<span>No open follow-ups.</span></p>') +
         '<button type="button" class="btn btn-quiet btn-sm" data-see="' + r.employee.id + '">See their list' +
           Icons.svg('arrow-right', 15) + '</button>' +
       '</div>';
