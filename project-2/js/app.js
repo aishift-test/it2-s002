@@ -482,7 +482,7 @@
         '<span class="link-icon">' + Icons.svg('link', 18) + '</span>' +
         '<span class="link-text"><span class="link-label">Related link</span>' +
         '<a class="link-url" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
-        esc(shortLink(url)) + Icons.svg('external-link', 13) + '</a></span>' +
+        '<span class="link-url-text">' + esc(shortLink(url)) + '</span>' + Icons.svg('external-link', 13) + '</a></span>' +
         '<button type="button" class="btn btn-quiet btn-sm" data-do="open-link" data-id="' + item.id + '">Open' +
         Icons.svg('arrow-right', 15) + '</button>' +
       '</div>';
@@ -604,6 +604,7 @@
       : 'Change anything and save.';
 
     $('formBody').innerHTML = '' +
+      '<p class="form-error" id="formError" hidden></p>' +
       '<h3 class="form-section">' + Icons.svg('users', 15) + 'Client details</h3>' +
       '<div class="form-grid">' +
         '<label class="field"><span>Client name <b class="req">*</b></span>' +
@@ -647,8 +648,7 @@
       '<label class="field"><span>Related link</span>' +
         '<input id="f-link" type="text" value="' + esc(f.link) + '" placeholder="portal.example.com/thread/1040" autocomplete="off"></label>' +
       '<label class="field"><span>Notes</span>' +
-        '<textarea id="f-notes" rows="2" placeholder="Anything else the team should know.">' + esc(f.notes) + '</textarea></label>' +
-      '<p class="form-error" id="formError" hidden></p>';
+        '<textarea id="f-notes" rows="2" placeholder="Anything else the team should know.">' + esc(f.notes) + '</textarea></label>';
 
     $('modalWrap').hidden = false;
     $('scrim').classList.remove('is-menu');
@@ -689,7 +689,8 @@
     if (!time) { missing.push('the time'); }
     if (!pickedRadio('type')) { missing.push('the follow-up type'); }
     if (missing.length) {
-      error.textContent = 'Please fill in ' + missing.join(', ') + '.';
+      error.innerHTML = Icons.svg('alert-triangle', 16) + '<span></span>';
+      error.lastChild.textContent = 'Please fill in ' + missing.join(', ') + '.';
       error.hidden = false;
       var first = !name ? 'f-name' : (!company ? 'f-company' : (!title ? 'f-title' : (!description ? 'f-desc' : (!due ? 'f-due' : 'f-time'))));
       var node = $(first);
